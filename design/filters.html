@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+<body style="background:#222;margin:0;padding:10px;display:flex;flex-wrap:wrap;gap:8px">
+<script src="scenes.js"></script><script src="thingyan.js"></script><script src="festivals.js"></script><script src="filters.js"></script>
+<script>
+document.fonts.ready.then(() => {
+const W = 270, H = 480, sp = FL.samplePhoto(540, 960);
+const combos = [['none','thingyan',['thanaka','padauk']],['fresh','thingyan',['glasses','padauk']],['gold','tazaungdaing',['gaung']],['padauk','thadingyut',['thanaka']],['film','kason',['thanaka','gaung']],['night','waso',['glasses']],['bw','htamane',['thanaka']]];
+combos.forEach(([lk, fe, st]) => {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; document.body.appendChild(cv);
+  const photo = FL.applyLook(sp.canvas, FL.looks.find(l => l.id == lk));
+  FL.render(cv.getContext('2d'), { photo, anchors: sp.anchors, stickers: new Set(st), fest: fe, greet: 'မင်္ဂလာ နှစ်သစ်ပါ', tag: '#BloomThingyan' }, W, H, 2.5);
+});
+});
+</script>

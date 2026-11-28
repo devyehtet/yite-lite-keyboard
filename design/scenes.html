@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Scenes</title>
+<style>body{margin:0;background:#f4eef4;font-family:sans-serif}#g{display:grid;grid-template-columns:repeat(3,200px);gap:14px;padding:14px}
+.card{position:relative;width:200px;height:433px;border-radius:18px;overflow:hidden}.card canvas{width:200px;height:433px;display:block}
+.ov{position:absolute;top:22px;left:0;right:0;text-align:center}.d{font-size:12px}.t{font-size:38px;font-weight:600}.n{position:absolute;bottom:10px;left:12px;font-size:12px}</style></head>
+<body><div id="g"></div><script src="scenes.js"></script><script>
+const g=document.getElementById('g'),dpr=2;
+Scenes.list.forEach(s=>{const d=document.createElement('div');d.className='card';const cv=document.createElement('canvas');cv.width=200*dpr;cv.height=433*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);s.draw(c,200,433);
+d.appendChild(cv);d.insertAdjacentHTML('beforeend',`<div class="ov" style="color:${s.text}"><div class="d">Saturday, November 14</div><div class="t">9:40</div></div><div class="n" style="color:${s.text}">${s.name} · ${s.my}</div>`);g.appendChild(d);});
+</script></body></html>

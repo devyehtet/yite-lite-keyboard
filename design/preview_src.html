@@ -1,0 +1,578 @@
+<title>Bloom App Preview</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Layout: a phone frame on the left, notes on the right; stacks on narrow screens. */
+:root{
+  --bg:#EAF6FD; --surface:#FFFFFF; --ink:#13324A; --muted:#4B6A80; --line:#CFE3EF;
+  --accent:#0288D1; --gold:#FFC400; --red:#E53935; --frame:#1B2733;
+  --f-my:"Padauk","Noto Sans Myanmar","Myanmar Text",sans-serif;
+  --f-ui:"Nunito","Padauk",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0C1A26;--surface:#132634;--ink:#E6F3FB;--muted:#9DB8CB;--line:#24425A;--accent:#4FC3F7;--frame:#05090D;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C1A26;--surface:#132634;--ink:#E6F3FB;--muted:#9DB8CB;--line:#24425A;--accent:#4FC3F7;--frame:#05090D;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--f-my);font-size:28px;line-height:1.5;margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:0;font-size:15px;line-height:1.7;font-family:var(--f-my)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:600 15px var(--f-my);padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stage{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.phone{flex:none;width:330px;max-width:100%;background:var(--frame);border-radius:42px;padding:10px;box-shadow:0 18px 40px rgba(2,60,100,.25)}
+.screen{position:relative;height:660px;border-radius:32px;overflow:hidden;background:#F4FAFE;display:flex;flex-direction:column;color:#13324A}
+.notes{flex:1;min-width:0;max-width:440px;display:flex;flex-direction:column;gap:14px;font-family:var(--f-my);line-height:1.8;font-size:15px}
+.notes h2{font-size:19px;margin:0}
+.notes ul{margin:0;padding-left:20px;color:var(--muted)}
+.notes .tag{display:inline-block;background:var(--gold);color:#3A2A00;font-weight:700;padding:2px 10px;border-radius:999px;font-family:var(--f-ui);font-size:13px}
+/* in-phone UI */
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;font-weight:800;font-size:19px}
+.bar small{font:600 12px var(--f-ui);background:#E1F0FA;padding:5px 10px;border-radius:999px;color:#0D47A1}
+.banner{margin:0 12px 8px;border-radius:16px;padding:12px 14px;color:#fff;background:linear-gradient(90deg,#0288D1,#FFC400);font:700 14px/1.6 var(--f-my);cursor:pointer;border:0;text-align:left}
+.chips{display:flex;gap:6px;padding:4px 12px 8px;overflow-x:auto}
+.chip{flex:none;font:600 13px var(--f-my);padding:5px 12px;border-radius:999px;border:1px solid #BFD9EA;background:#fff;color:#13324A;cursor:pointer}
+.chip.on{background:#13324A;color:#fff;border-color:#13324A}
+.grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 12px 16px;align-content:start}
+.card{cursor:pointer;border:0;background:none;padding:0;text-align:left}
+.card canvas{width:100%;aspect-ratio:9/19.5;border-radius:14px;display:block}
+.card span{display:block;font:600 12px var(--f-my);margin-top:4px;color:#3B5568}
+.fort{flex:1;overflow-y:auto;padding:4px 14px 16px;display:flex;flex-direction:column;gap:8px}
+.fort h3{margin:0;font:700 20px var(--f-my);color:#0D47A1}
+.row{display:flex;gap:6px}
+.row input{flex:1;min-width:0;font:16px var(--f-my);padding:8px 10px;border-radius:10px;border:1.5px solid #BFD9EA;background:#fff;color:#13324A}
+.btn{font:700 14px var(--f-my);border:0;border-radius:10px;padding:9px 12px;cursor:pointer;background:#E53935;color:#fff}
+.btn.dark{background:#111;width:100%}
+.btn.ghost{background:#fff;color:#0D47A1;border:1.5px solid #BFD9EA;width:100%}
+.err{color:#C62828;font:13px var(--f-my);min-height:0}
+#fcard{width:100%;aspect-ratio:9/16;border-radius:14px;display:block}
+.cap{font:12.5px/1.7 var(--f-my);background:#fff;border-radius:10px;padding:8px 10px;white-space:pre-wrap;color:#24425A;border:1px solid #D5E7F2}
+.chat{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:#E8F1F7}
+.msg{max-width:78%;padding:7px 11px;border-radius:16px;font:15px/1.6 var(--f-my);word-break:break-word}
+.msg.them{background:#fff;align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:#0288D1;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.img{background:none;padding:0}
+.msg.img canvas{width:84px;height:84px;display:block}
+.compose{display:flex;gap:6px;align-items:center;padding:6px 10px;background:#fff;border-top:1px solid #D5E7F2}
+.field{flex:1;min-height:34px;border-radius:17px;background:#EEF5FA;padding:6px 12px;font:15px/1.5 var(--f-my);color:#13324A;white-space:pre-wrap;word-break:break-word}
+.field .ph{color:#8AA3B5}
+.field .cur{display:inline-block;width:2px;height:1.1em;background:#0288D1;vertical-align:-.15em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.field .cur{animation:none}}
+.themes{display:flex;gap:5px;padding:6px 8px;overflow-x:auto;background:#fff}
+.themes .chip{font-size:12px;padding:4px 10px}
+#kb{width:100%;display:block;touch-action:none;cursor:pointer}
+.emoji{display:none;background:#fff}
+.emoji.on{display:block}
+.etabs{display:flex;gap:4px;padding:6px 8px}
+.etabs button{flex:1;border:0;border-radius:8px;padding:6px 0;font:16px var(--f-my);background:#EEF5FA;cursor:pointer;color:#13324A}
+.etabs button.on{background:#0288D1;color:#fff}
+.egrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 8px;height:214px;overflow-y:auto;align-content:start}
+.egrid button{border:0;background:#F4FAFE;border-radius:10px;padding:2px;cursor:pointer;font:24px/1.4 var(--f-my);color:#13324A}
+.egrid button canvas{width:100%;aspect-ratio:1;display:block}
+.egrid .phrase{grid-column:1/-1;font-size:14px;text-align:left;padding:7px 10px;background:#E1F0FA}
+.ebot{display:flex;gap:6px;padding:6px 8px 10px}
+.ebot button{border:0;border-radius:8px;padding:9px;background:#E1F0FA;font:700 13px var(--f-ui);cursor:pointer;color:#13324A}
+.ebot .sp{flex:1}
+.adbar{position:relative;height:50px;background:#F1F3F4;border-top:1px solid #DADCE0;display:flex;align-items:center;justify-content:center}
+.adbody{font:13px var(--f-my);color:#3C4043;background:#fff;border:1px dashed #9AA0A6;border-radius:6px;padding:6px 12px}
+.adl{position:absolute;left:0;top:0;background:rgba(0,0,0,.55);color:#fff;font:600 9px var(--f-ui);padding:1px 4px}
+.adx{position:absolute;right:0;top:0;width:22px;height:22px;border:0;background:rgba(0,0,0,.45);color:#fff;cursor:pointer;font-size:12px}
+[hidden]{display:none!important}
+.acard{background:#fff;border-radius:14px;padding:10px 12px;border:1px solid #D5E7F2;color:#13324A;font:14px/1.6 var(--f-my);display:flex;flex-direction:column;gap:6px}
+.acard .ph{background:#F1F7FB;border-radius:10px;padding:7px 10px;cursor:pointer;border:0;text-align:left;font:inherit;color:inherit}
+.acard .ph b{display:block;font-size:16px}
+.acard .ph span{font-size:12px;opacity:.75}
+.acard .em{display:flex;justify-content:space-between;align-items:center;background:#F1F7FB;border-radius:10px;padding:7px 10px}
+.acard .em b{color:#C62828}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Bloom ❀ App Preview</h1>
+    <p class="lead">ဖုန်းပုံလေးထဲမှာ တကယ့် app လိုပဲ နှိပ်စမ်းကြည့်လို့ရပါတယ်။ ပုံတွေအားလုံးကို code နဲ့ ဆွဲထားတာပါ။</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Screens">
+    <button class="tab" role="tab" id="t-home" data-view="home">🏠 Wallpaper</button>
+    <button class="tab" role="tab" id="t-fortune" data-view="fortune">🎉 ပွဲတော် ကံကြမ္မာ</button>
+    <button class="tab" role="tab" id="t-keyboard" data-view="keyboard">⌨ ကီးဘုတ် + Emoji</button>
+    <button class="tab" role="tab" id="t-filter" data-view="filter">📸 Filter</button>
+    <button class="tab" role="tab" id="t-abroad" data-view="abroad">🌏 ပြည်ပ</button>
+    <button class="tab" role="tab" id="t-convert" data-view="convert">Z⇄U ဇော်ဂျီ</button>
+  </nav>
+  <div class="stage">
+    <div class="phone"><div class="screen">
+
+      <section id="v-home" class="screen-view" style="display:flex;flex-direction:column;height:100%">
+        <div class="bar">❀ Bloom <small>⌨ Keyboard</small></div>
+        <button class="banner" id="toFortune"></button>
+        <div class="chips" id="cats"></div>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <section id="v-fortune" class="screen-view" hidden style="flex-direction:column;height:100%">
+        <div class="bar">‹ <span style="font:700 16px var(--f-my)" id="ftitle">ပွဲတော် ကံကြမ္မာ</span><small id="ftag"></small></div>
+        <div class="chips" id="fchips"></div>
+        <div class="fort">
+          <div class="row"><input id="nm" type="text" value="မေမြတ်" aria-label="နာမည်"><button class="btn" id="go">ကြည့်မယ်</button></div>
+          <div class="err" id="err"></div>
+          <canvas id="fcard"></canvas>
+          <button class="btn dark" id="tt">TikTok video လုပ်ပြီး share မယ်</button>
+          <div class="err" id="ttnote" style="color:#0D47A1"></div>
+          <button class="btn ghost" id="replay">နောက်တစ်ခေါက် ပြန်ကြည့်မယ်</button>
+          <div class="cap" id="cap"></div>
+          <button class="btn ghost" id="copy">Caption copy ကူးမယ်</button>
+        </div>
+      </section>
+
+      <section id="v-keyboard" class="screen-view" hidden style="flex-direction:column;height:100%">
+        <div class="bar" style="font-size:16px">‹ မေမြတ် 🌼 <small>Messenger</small></div>
+        <div class="chat" id="chat">
+          <div class="msg them">သင်္ကြန်ရောက်ပြီနော် 💦</div>
+          <div class="msg them">ဘယ်မဏ္ဍပ် သွားမလဲ? 😆</div>
+        </div>
+        <div class="compose"><div class="field" id="field"></div></div>
+        <div class="adbar" id="adbar"><span class="adl">Ad</span><div class="adbody"><b>Test ad</b> · AdMob banner (ကီးဘုတ်ထိပ်)</div><button class="adx" id="adx" aria-label="ကြော်ငြာ ခဏပိတ်မယ်">✕</button></div>
+        <div class="themes" id="themes"></div>
+        <canvas id="kb"></canvas>
+        <div class="emoji" id="emoji">
+          <div class="etabs" id="etabs"></div>
+          <div class="egrid" id="egrid"></div>
+          <div class="ebot"><button id="eabc">ABC</button><button class="sp" id="esp">space</button><button id="edel">⌫</button></div>
+        </div>
+      </section>
+
+      <section id="v-filter" class="screen-view" hidden style="flex-direction:column;height:100%">
+        <div class="bar">‹ <span style="font:700 16px var(--f-my)">📸 Bloom Filter</span><small>TikTok</small></div>
+        <div class="fort" style="padding-top:0">
+          <canvas id="fcv" style="flex:none;width:100%;aspect-ratio:9/16;border-radius:14px;display:block;touch-action:none;cursor:grab"></canvas>
+          <div class="err" id="fstat" style="color:#0D47A1;flex:none;min-height:0;line-height:1.7"></div>
+          <div class="chips" id="flooks" style="padding:0;flex:none"></div>
+          <div class="chips" id="ffests" style="padding:0;flex:none"></div>
+          <div class="chips" id="fstk" style="padding:0;flex:none"></div>
+          <label style="flex:none;font:600 12px var(--f-my);color:#3B5568;display:flex;gap:8px;align-items:center">Sticker အရွယ် <input type="range" id="fsize" min="40" max="250" value="100" style="flex:1"></label>
+          <div class="row" style="flex:none"><label class="btn ghost" style="flex:1;text-align:center">🖼 ပုံရွေးမယ်<input type="file" id="ffile" accept="image/*" hidden></label><button class="btn ghost" id="fsample" style="flex:1">နမူနာပုံ</button></div>
+          <button class="btn dark" id="fplay" style="flex:none">▶ TikTok video အစမ်းကြည့်မယ်</button>
+          <div class="cap" id="fcap" style="flex:none"></div>
+        </div>
+      </section>
+
+      <section id="v-abroad" class="screen-view" hidden style="flex-direction:column;height:100%;position:relative">
+        <div class="bar">‹ <span style="font:700 16px var(--f-my)">🌏 ပြည်ပရောက် မြန်မာ</span><small>Bloom</small></div>
+        <div class="chips" id="acountries" style="flex:none"></div>
+        <div class="fort" style="padding-top:0">
+          <div class="acard" style="flex:none"><div id="amm" style="font:700 19px var(--f-my)"></div><div id="aloc" style="font:15px var(--f-my)"></div><div id="adiff" style="font:12.5px var(--f-my);opacity:.7"></div></div>
+          <div class="acard" style="flex:none"><b>💱 ငွေလဲနှုန်း တွက်မယ်</b>
+            <div style="font:12px var(--f-my);opacity:.7">ကိုယ်ပို့နေကျ ဈေးကို ထည့်ပါ။ ဘဏ်ဈေးနဲ့ ပြင်ပဈေး မတူနိုင်ပါ။</div>
+            <div class="row" style="align-items:center"><span id="asym1"></span><input id="arate" inputmode="decimal" aria-label="ငွေလဲနှုန်း"><span>ကျပ်</span></div>
+            <div class="row"><input id="aamt" inputmode="decimal" aria-label="ပမာဏ"></div>
+            <div id="aout" style="font:700 15px/1.8 var(--f-my);white-space:pre-line"></div></div>
+          <div class="acard" style="flex:none" id="aem"></div>
+          <div class="acard" style="flex:none" id="aph"></div>
+        </div>
+        <div id="abig" hidden style="position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px">
+          <div style="background:#fff;border-radius:16px;padding:22px;text-align:center;width:100%"><div id="abigt" style="font:700 30px/1.4 var(--f-my);color:#13324A"></div><div id="abigm" style="font:14px var(--f-my);color:#4B6A80;margin:10px 0 16px"></div><button class="btn" id="abigc" style="width:100%">ပိတ်မယ်</button></div>
+        </div>
+      </section>
+
+      <section id="v-convert" class="screen-view" hidden style="flex-direction:column;height:100%">
+        <div class="bar">‹ <span style="font:700 16px var(--f-my)">ဇော်ဂျီ ⇄ ယူနီကုဒ်</span><small>Z⇄U</small></div>
+        <div class="fort">
+          <label for="zin" style="font:600 13px var(--f-my);color:#3B5568">စာကို ဒီမှာ paste လုပ်ပါ</label>
+          <textarea id="zin" rows="5" style="font:16px/1.7 var(--f-my);padding:8px 10px;border-radius:10px;border:1.5px solid #BFD9EA;background:#fff;color:#13324A;resize:vertical"></textarea>
+          <div id="zstat" class="cap" style="font-weight:700"></div>
+          <div class="row"><button class="btn" id="z2u" style="flex:1;background:#0288D1">→ ယူနီကုဒ်</button><button class="btn" id="u2z" style="flex:1;background:#6D4C41">→ ဇော်ဂျီ</button></div>
+          <div id="zout" class="cap" style="font-size:16px;min-height:80px"></div>
+          <button class="btn ghost" id="zcopy">Copy ကူးမယ်</button>
+          <button class="btn ghost" id="zsample">ဇော်ဂျီ နမူနာစာ ထည့်မယ်</button>
+        </div>
+      </section>
+
+    </div></div>
+
+    <aside class="notes" id="notes"></aside>
+  </div>
+</div>
+
+<script>
+/*SCENES*/
+/*THINGYAN*/
+/*FILTERS*/
+/*ABROAD*/
+</script>
+<script>
+(function(){
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+const R = s => { let x = s >>> 0 || 1; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; };
+const my = s => String(s).replace(/\d/g, d => String.fromCharCode(0x1040 + +d));
+const FONT = '"Padauk","Noto Sans Myanmar",sans-serif';
+
+/* ---------- festivals ---------- */
+const FEST = [
+ {id:'htamane',my:'ထမနဲပွဲ',e:'🍚',tag:'#BloomHtamane',end:[2,10],head:'တပို့တွဲ ထမနဲ ဆုမင်္ဂလာ',cta:'မင်းရဲ့ ထမနဲ ဆုကော? 👇',acc:'#BF360C',ink:'#4E342E',part:'sparks',scene:FV.scenes.htamane,corner:'htamane',
+  titles:['ထမနဲ ထိုးသူ 💪','နှမ်းလေး ပေါက်ပေါက် ✨','အုန်းသီးလေး 🥥','ဂျင်းစပ်စပ် 🔥','ထမနဲ ချက်ဆရာကြီး 👨‍🍳','ကောက်ညှင်း ချိုချို 🍚'],
+  bless:['ထမနဲလို ပူးကပ်တဲ့ မိတ်ဆွေတွေ ရမယ် 🤝','ချိုမြိန်တဲ့ နှစ်တစ်နှစ် ဖြစ်မယ် 🍯','ကြိုးစားသလောက် ပြန်ရမယ် 💪','မိသားစု စုစုစည်းစည်း ရှိမယ် 🏡','ငွေကြေး ပြည့်ပြည့်လျှံလျှံ ရှိမယ် 💰','ကျန်းမာရေး ပူပူနွေးနွေး ကောင်းမယ် 🔥'],
+  greet:['ထမနဲ လာစားကြနော် 🍚','တပို့တွဲလပြည့် ပျော်ရွှင်ပါစေ 🌕']},
+ {id:'thingyan',my:'သင်္ကြန်',e:'💦',tag:'#BloomThingyan',end:[3,17],head:'သင်္ကြန် ကံကြမ္မာ',cta:'မင်းရဲ့ ကံကြမ္မာကော? 👇',acc:'#E53935',ink:'#0D47A1',part:'thingyan',scene:TG.scene,corner:null,
+  titles:["ရေပက်ဘုရင် 👑💦","ပိတောက်ပန်းလေး 🌼","သနပ်ခါး ချောချော ✨","ရေသေနတ် စစ်သူကြီး 🔫","မဏ္ဍပ် DJ 🎶","မုန့်လုံးရေပေါ် ချစ်စရာ 🍡","ငွေဖလား ကံထူးရှင် 🥣","ရေစိုမှာကြောက်သူ 🙈","ရေပုံးကြီး အရှင် 🪣","သင်္ကြန် Dancer 💃"],
+  bless:["ဒီနှစ် ငွေကြေးတွေ ရေလိုစီးဝင်မယ့်နှစ် 💰","အချစ်ရေး ပိတောက်လို ပွင့်လန်းမယ့်နှစ် 💕","ခရီးတွေ အများကြီး ထွက်ရမယ့်နှစ် ✈️","ကျန်းမာပြီး စိတ်ချမ်းသာမယ့်နှစ် 💪","အလုပ်မှာ ရာထူးတက်မယ့်နှစ် 📈","သူငယ်ချင်းကောင်းတွေ တိုးလာမယ့်နှစ် 🤝","စာမေးပွဲတွေ အောင်မြင်မယ့်နှစ် 🎓","ထီပေါက်လောက်အောင် ကံထူးမယ့်နှစ် 🍀","မိသားစု သာယာပျော်ရွှင်မယ့်နှစ် 🏡","အိပ်မက်တွေ အကောင်အထည်ပေါ်မယ့်နှစ် 🌈"],
+  greet:["မင်္ဂလာနှစ်သစ်ပါ 🌼💦","သင်္ကြန် ပျော်ပျော်နော် 💦","ရေလာပက်မယ်နော် 🔫💦"]},
+ {id:'kason',my:'ကဆုန်',e:'🌳',tag:'#BloomKason',end:[4,31],head:'ကဆုန် ညောင်ရေသွန်း ဆုမင်္ဂလာ',cta:'မင်းရဲ့ ကဆုန်ဆုကော? 👇',acc:'#2E7D32',ink:'#5D4037',part:'leaves',scene:FV.scenes.kason,corner:'bodhi_leaf',
+  titles:['ညောင်ပင်လေး 🌳','ရေအိုးလှလှ 🏺','စိတ်အေး ဗောဓိ 🍃','ကဆုန်လပြည့် လမင်း 🌕','ကုသိုလ်ရှင် ✨','နေပူထဲက ရေအေး 💧'],
+  bless:['ညောင်ပင်လို ရှင်သန်ကြီးထွားမယ့်နှစ် 🌳','ပူတဲ့ရက်တွေမှာ အေးချမ်းမှုတွေ ရမယ် 💧','ကုသိုလ်ကံတွေ ပွင့်လန်းမယ် ✨','မိသားစု ကျန်းမာချမ်းသာမယ် 🏡','ရည်ရွယ်ထားတာ အောင်မြင်မယ် 🎯','ဘဝမှာ အရိပ်ကောင်းကောင်း ရမယ် 🍃'],
+  greet:['ကဆုန်လပြည့် ညောင်ရေသွန်းပွဲ သွားကြရအောင် 🌳💧','ကုသိုလ်ယူကြရအောင် 🙏']},
+ {id:'waso',my:'ဝါဆို',e:'🌼',tag:'#BloomWaso',end:[6,31],head:'ဝါဆို ဆုမင်္ဂလာ',cta:'မင်းရဲ့ ဝါဆိုဆုကော? 👇',acc:'#E8892B',ink:'#2F4F3A',part:'rain',scene:FV.scenes.waso,corner:'waso_flower',
+  titles:['ဝါဆိုပန်းလေး 🌼','မိုးစက်လေး 🌧️','သင်္ကန်းကပ်ရှင် 🙏','မိုးရာသီ ကဗျာဆရာ 📝','ထီးလှလှ ☂️','ကုသိုလ်ရှင် ✨'],
+  bless:['မိုးလို ကံကောင်းတွေ ရွာမယ့် ဝါတွင်း 🌧️','ဝါတွင်းမှာ ကောင်းတဲ့အကျင့်တစ်ခု စတင်ရမယ် 🌱','စိတ်ငြိမ်ငြိမ်နဲ့ အောင်မြင်မှု ရမယ် 🙏','ချစ်ရသူဆီက သတင်းကောင်း ရမယ် 💌','ပညာရေးမှာ တိုးတက်မယ် 📚','ငွေကြေး မိုးရေလို စီးဝင်မယ် 💰'],
+  greet:['ဝါဆိုသင်္ကန်း ကပ်လှူကြရအောင် 🙏','ဝါဆိုပန်းလေးတွေ ပွင့်ပြီ 🌼']},
+ {id:'thadingyut',my:'သီတင်းကျွတ်',e:'🏮',tag:'#BloomThadingyut',end:[9,31],head:'သီတင်းကျွတ် မီးထွန်း ဆုမင်္ဂလာ',cta:'မင်းရဲ့ မီးထွန်းဆုကော? 👇',acc:'#8E24AA',ink:'#3A1F6E',part:'lights',scene:FV.scenes.thadingyut,corner:'oil_lamp',
+  titles:['ဆီမီးလေး ✨','မီးပုံးလှလှ 🏮','ကန်တော့ခံ ကံကောင်းရှင် 🙏','လမင်းလေး 🌕','ကြယ်မီးအိမ် ⭐','အလင်းဆောင်သူ 💡'],
+  bless:['အိမ်ထဲကို အလင်းနဲ့ ကံကောင်းတွေ ဝင်လာမယ် ✨','ကန်တော့တဲ့သူတိုင်းဆီက ဆုမင်္ဂလာ ရမယ် 🙏','အလုပ်ကိစ္စတွေ လင်းလင်းချင်းချင်း ဖြစ်မယ် 💡','ချစ်ရသူနဲ့ အတူ မီးထွန်းရမယ် 💕','ငွေကြေး ထိန်ထိန်လင်းမယ် 💰','စိတ်အေးချမ်းမှု ရမယ် 🌕'],
+  greet:['မင်္ဂလာ သီတင်းကျွတ်ပါ 🏮','မီးထွန်းပွဲ ပျော်ရွှင်ပါစေ ✨']},
+ {id:'tazaungdaing',my:'တန်ဆောင်တိုင်',e:'🎈',tag:'#BloomTazaungdaing',end:[10,30],head:'တန်ဆောင်တိုင် ဆုတောင်း မီးပုံးပျံ',cta:'မင်းရဲ့ မီးပုံးပျံ ဆုကော? 👇',acc:'#D84315',ink:'#1A237E',part:'rise',scene:FV.scenes.tazaungdaing,corner:'fire_balloon',
+  titles:['ကံကောင်း မီးပုံးပျံ 🎈','ကြယ်ဖောက် မီးပုံး 🎆','လမင်း ဆုတောင်းရှင် 🌕','မသိုးသင်္ကန်း ရက်သူ 🧵','တောင်ကြီးမီးပုံး ချန်ပီယံ 🏆','ညမီးရှူး ပန်းချီဆရာ ✨'],
+  bless:['ဆုတောင်းတိုင်း မီးပုံးလို မြင့်မြင့်တက်မယ် 🎈','လိုချင်တာတွေ ကောင်းကင်ကနေ ကြွေကျလာမယ် ✨','ဒီနှစ်ကုန်မှာ အိပ်မက်တစ်ခု ပြည့်မယ် 🌕','ချစ်သူနဲ့ မီးပုံးအတူ လွှတ်ရမယ် 💕','ကံတရားက မီးပန်းလို ပေါက်ကွဲမယ် 🎆','ခရီးဝေးကနေ သတင်းကောင်း ရမယ် ✈️'],
+  greet:['မင်္ဂလာ တန်ဆောင်တိုင်ပါ 🎈','မီးပုံးပျံ လွှတ်ပွဲ သွားကြမလား 🎆','ဆုတောင်းတိုင်း ပြည့်ပါစေ 🌕✨']},
+];
+const TODAY = new Date();
+function yearFor(f) { const m = TODAY.getMonth(), d = TODAY.getDate(); return (m < f.end[0] || (m == f.end[0] && d <= f.end[1])) ? TODAY.getFullYear() : TODAY.getFullYear() + 1; }
+function upcoming() { const m = TODAY.getMonth(), d = TODAY.getDate(); return FEST.find(f => m < f.end[0] || (m == f.end[0] && d <= f.end[1])) || FEST[0]; }
+let fest = upcoming();
+
+/* ---------- wallpapers ---------- */
+const S = Object.fromEntries(Scenes.list.map(s => [s.id, s]));
+function petals(c, st, x, y, r, col, cen) {
+  c.save(); c.translate(x, y); const Rt = d => c.rotate(d * Math.PI / 180);
+  const ov = (a, b, rx, ry) => { c.beginPath(); c.ellipse(a, b, rx, ry, 0, 0, 7); c.fill(); };
+  c.fillStyle = col;
+  if (st == 0) { for (let i = 0; i < 5; i++) { ov(0, -.51 * r, .42 * r, .49 * r); Rt(72); } }
+  else { for (let i = 0; i < 14; i++) { ov(0, -.55 * r, .14 * r, .45 * r); Rt(360 / 14); } }
+  c.fillStyle = cen; c.beginPath(); c.arc(0, 0, (st ? .3 : .2) * r, 0, 7); c.fill(); c.restore();
+}
+function flowerWall(top, bot, st, cols, cen, seed) {
+  return (c, w, h) => { const u = w / 360, g = c.createLinearGradient(0, 0, w * .3, h); g.addColorStop(0, top); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const r = R(seed), cell = 110 * u; for (let y = -20 * u; y < h + cell; y += cell * .8) for (let x = -20 * u; x < w + cell; x += cell) if (r() < .65) { c.globalAlpha = .6 + r() * .4; petals(c, st, x + (r() - .5) * cell * .7, y + (r() - .5) * cell * .7, (20 + r() * 30) * u, cols[Math.floor(r() * cols.length)], cen); c.globalAlpha = 1; } };
+}
+function padaukSky(c, w, h) { const u = w / 360, g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#FFF3C4'); g.addColorStop(1, '#7FD3F7'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const r = R(5); for (let y = -20 * u; y < h + 60 * u; y += 85 * u) for (let x = -20 * u; x < w + 60 * u; x += 95 * u) if (r() < .7) TG.padaukCluster(c, x + r() * 50 * u, y + r() * 50 * u, (22 + r() * 22) * u, (x + y) | 0);
+  for (let i = 0; i < 30; i++) TG.drop(c, r() * w, r() * h, (2 + r() * 4) * u, 'rgba(255,255,255,.8)'); }
+const WALLS = {
+  festival: [
+    { name: 'တန်ဆောင်တိုင် 🎈', text: '#FFE7C2', draw: FV.scenes.tazaungdaing },
+    { name: 'သီတင်းကျွတ် 🏮', text: '#FFF3D6', draw: FV.scenes.thadingyut },
+    { name: 'သင်္ကြန် 💦', text: '#0D47A1', draw: TG.scene },
+    { name: 'ပိတောက် 🌼', text: '#5D3A00', draw: padaukSky },
+    { name: 'ကဆုန် 🌳', text: '#5D4037', draw: FV.scenes.kason },
+    { name: 'ဝါဆို 🌼', text: '#1F3A2B', draw: FV.scenes.waso },
+    { name: 'ထမနဲ 🍚', text: '#FFE0B2', draw: FV.scenes.htamane },
+  ],
+  city: Scenes.list.map(s => ({ name: s.name + ' · ' + s.my, text: s.text, draw: (c, w, h) => s.draw(c, w, h) })),
+  flower: [
+    { name: 'Sakura Blush', text: '#6B2C45', draw: flowerWall('#FFF0F5', '#F9C6D6', 0, ['#F48FB1', '#F8BBD0', '#FFFFFF', '#F06292'], '#FFE082', 3) },
+    { name: 'Sunflower', text: '#5A3E00', draw: flowerWall('#FFF8E1', '#FFD54F', 1, ['#FFC107', '#FFB300', '#FFD740'], '#6D4C41', 4) },
+    { name: 'Mint Daisy', text: '#1E4D3B', draw: flowerWall('#EFFBF5', '#A8E6CF', 1, ['#FFFFFF', '#F1F8E9'], '#FFD54F', 5) },
+    { name: 'Midnight Rose', text: '#FBE9EF', draw: flowerWall('#1A1024', '#3B1734', 0, ['#C2185B', '#E91E63', '#F06292'], '#FFCDD2', 6) },
+  ],
+};
+const CATS = [['festival', '🎉 ပွဲတော်များ'], ['city', 'မြန်မာမြို့များ'], ['flower', 'ပန်း']];
+const myDays = ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ'];
+const myMon = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'ဩဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
+function clock(c, w, h, col) { const d = new Date(), t = (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0');
+  c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = w * .02;
+  c.font = `${w * .05}px ${FONT}`; c.fillText(`${myDays[d.getDay()]}၊ ${myMon[d.getMonth()]} ${my(d.getDate())}`, w / 2, h * .085);
+  c.font = `300 ${w * .2}px Nunito,sans-serif`; c.fillText(my(t), w / 2, h * .085 + w * .22); c.shadowBlur = 0; }
+let cat = 'festival';
+function renderHome() {
+  const cats = document.getElementById('cats'); cats.innerHTML = '';
+  CATS.forEach(([id, label]) => { const b = document.createElement('button'); b.className = 'chip' + (id == cat ? ' on' : ''); b.textContent = label; b.onclick = () => { cat = id; renderHome(); }; cats.appendChild(b); });
+  const grid = document.getElementById('grid'); grid.innerHTML = '';
+  WALLS[cat].forEach(wp => { const b = document.createElement('button'); b.className = 'card'; const cv = document.createElement('canvas'); const sp = document.createElement('span'); sp.textContent = wp.name; b.append(cv, sp); grid.appendChild(b);
+    requestAnimationFrame(() => { const w = cv.clientWidth || 140, h = w * 19.5 / 9; cv.width = w * dpr; cv.height = h * dpr; const c = cv.getContext('2d'); c.scale(dpr, dpr); wp.draw(c, w, h); clock(c, w, h, wp.text); }); });
+}
+const bn = document.getElementById('toFortune'); bn.innerHTML = `${fest.e} ${fest.my} ရောက်တော့မယ် — ကိုယ့်ကံကြမ္မာကတ် ကြည့်မယ်<br>နာမည်ရိုက်ပြီး TikTok မှာ ${fest.tag} နဲ့ share`;
+bn.onclick = () => { fest = upcoming(); go('fortune'); };
+
+/* ---------- fortune ---------- */
+const CO = [["အဝါ", "#FFC400"], ["အပြာ", "#29B6F6"], ["အနီ", "#E53935"], ["အစိမ်း", "#43A047"], ["ပန်းရောင်", "#EC407A"], ["ခရမ်း", "#8E24AA"]];
+const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.codePointAt(0)) | 0; return h; };
+function tell(name) { const y = yearFor(fest), r = R(hash(name.trim().toLowerCase() + fest.id + y)), co = CO[Math.floor(r() * CO.length)]; return { name: name.trim(), year: y, co, ch: fest.titles[Math.floor(r() * fest.titles.length)], fo: fest.bless[Math.floor(r() * fest.bless.length)], num: 1 + Math.floor(r() * 9) }; }
+const fc = document.getElementById('fcard'); let fbg = null, fbgId = '', F = null, t0 = 0, raf = 0;
+const ap = (t, s, d) => Math.min(1, Math.max(0, (t - s) / d)), eo = x => 1 - (1 - x) ** 3, pop = x => x < .7 ? eo(x / .7) * 1.15 : 1.15 - .15 * ((x - .7) / .3);
+function txt(c, s, x, y, size, col, a, bold) { if (a <= 0) return; c.globalAlpha = a; c.fillStyle = col; c.font = `${bold ? '700 ' : ''}${size}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y); c.globalAlpha = 1; }
+function drawFortune(t) {
+  const w = fc.clientWidth || 280, h = w * 16 / 9;
+  if (fc.width != Math.round(w * dpr)) { fc.width = w * dpr; fc.height = h * dpr; fbg = null; }
+  if (!fbg || fbgId != fest.id) { fbg = document.createElement('canvas'); fbg.width = w * dpr; fbg.height = h * dpr; const b = fbg.getContext('2d'); b.scale(dpr, dpr); fest.scene(b, w, h); fbgId = fest.id; }
+  const c = fc.getContext('2d'), u = w / 360; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.drawImage(fbg, 0, 0, w, h);
+  if (fest.part == 'thingyan') { const r = R(7); for (let i = 0; i < 28; i++) { const x0 = r() * w, sp = (.06 + r() * .1) * h, st = r() * h, y = ((st + t * sp) % (h * 1.1)) - h * .05, sw = Math.sin((t + i) * 1.7) * 8 * u; if (i % 3 == 0) TG.padaukCluster(c, x0 + sw, y, 9 * u, i); else TG.drop(c, x0 + sw, y, (2.5 + i % 4) * u, 'rgba(255,255,255,.82)'); } } else FV.particles(c, fest.part, w, h, t);
+  const pa = eo(ap(t, .5, .7));
+  if (pa > 0) { c.save(); c.translate(0, (1 - pa) * h * .5); c.globalAlpha = pa * .93; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(w * .07, h * .22, w * .86, h * .58, 26 * u); c.fill(); c.globalAlpha = pa; c.strokeStyle = '#FFC400'; c.lineWidth = 3 * u; c.stroke(); c.globalAlpha = 1;
+    [[w * .07 + 8 * u, h * .22 + 6 * u, 3], [w * .93 - 8 * u, h * .8 - 6 * u, 9]].forEach(([cx, cy, sd]) => { if (!fest.corner) TG.padaukCluster(c, cx, cy, 20 * u, sd); else { c.save(); c.translate(cx - 26 * u, cy - 26 * u); FV.emoji[fest.corner](c, 52 * u); c.restore(); } });
+    txt(c, my(F.year) + ' ' + fest.head, w / 2, h * .28, 17 * u, fest.acc, ap(t, .9, .4), 1);
+    let a = ap(t, 1.3, .5); if (a > 0) { c.save(); const s = pop(a); c.translate(w / 2, h * .36); c.scale(s, s); txt(c, F.name, 0, 0, 32 * u, fest.ink, a, 1); c.restore(); }
+    a = ap(t, 2.1, .5); if (a > 0) { if (a < 1 && fest.part == 'thingyan') TG.splash(c, w / 2, h * .47, 60 * u * a, 4); c.save(); const s = pop(a); c.translate(w / 2, h * .45); c.scale(s, s); txt(c, 'မင်းက…', 0, -h * .035, 14 * u, '#6D4C41', a); txt(c, F.ch, 0, h * .01, 22 * u, fest.acc, a, 1); c.restore(); }
+    txt(c, F.fo, w / 2, h * .56, 15 * u, '#263238', ap(t, 3, .5));
+    a = ap(t, 3.8, .5); if (a > 0) { c.globalAlpha = a; c.fillStyle = F.co[1]; c.beginPath(); c.arc(w * .17, h * .655, 9 * u, 0, 7); c.fill(); c.globalAlpha = 1; txt(c, 'ကံကောင်းစေမယ့်အရောင် · ' + F.co[0], w * .55, h * .655, 13 * u, '#37474F', a); txt(c, 'ကံကောင်းဂဏန်း · ' + my(F.num), w / 2, h * .71, 15 * u, '#37474F', a, 1); }
+    c.restore(); }
+  const ca = ap(t, 4.6, .5); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 6 * u;
+  if (ca > 0) { c.save(); const s = pop(ca); c.translate(w / 2, h * .85); c.scale(s, s); txt(c, fest.cta, 0, 0, 19 * u, '#fff', ca, 1); c.restore(); }
+  txt(c, fest.tag, w / 2, h * .92, 20 * u, '#fff', 1, 1); txt(c, 'Bloom Keyboard', w / 2, h * .955, 12 * u, '#fff', 1); c.shadowBlur = 0;
+}
+function loop() { const t = (performance.now() - t0) / 1000; drawFortune(t); if (t < 12 && view == 'fortune') raf = requestAnimationFrame(loop); }
+function renderFestChips() { const box = document.getElementById('fchips'); box.innerHTML = ''; FEST.forEach(f => { const b = document.createElement('button'); b.className = 'chip' + (f === fest ? ' on' : ''); b.textContent = f.e + ' ' + f.my; b.onclick = () => { fest = f; renderFestChips(); startFortune(); }; box.appendChild(b); });
+  document.getElementById('ftitle').textContent = fest.e + ' ' + fest.my; document.getElementById('ftag').textContent = fest.tag; }
+function startFortune() { const v = document.getElementById('nm').value, e = document.getElementById('err');
+  if (!v.trim()) { e.textContent = 'နာမည် အရင်ရိုက်ထည့်ပါ'; return; } e.textContent = '';
+  F = tell(v); t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  document.getElementById('cap').textContent = `ငါ့ရဲ့ ${my(F.year)} ${fest.my} — ${F.ch} ${fest.e}\n${fest.cta}\n${fest.tag} #BloomFestival #${fest.my} #Myanmar #BloomKeyboard`; }
+document.getElementById('go').onclick = startFortune;
+document.getElementById('replay').onclick = startFortune;
+document.getElementById('nm').addEventListener('input', () => document.getElementById('err').textContent = '');
+document.getElementById('nm').addEventListener('keydown', e => { if (e.key == 'Enter') startFortune(); });
+document.getElementById('tt').onclick = () => { document.getElementById('ttnote').textContent = 'App ထဲမှာဆိုရင် ၇.၅ စက္ကန့် video လုပ်ပြီး TikTok ကို တန်းဖွင့်ပေးပါတယ်။ Caption ကိုလည်း copy ကူးပေးထားပါတယ်။'; };
+document.getElementById('copy').onclick = async e => { const t = document.getElementById('cap').textContent; try { await navigator.clipboard.writeText(t); e.target.textContent = 'Copy ကူးပြီးပါပြီ ✓'; } catch (_) { const r = document.createRange(); r.selectNodeContents(document.getElementById('cap')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); e.target.textContent = 'စာသားကို ရွေးထားပါတယ်၊ copy ကူးပါ'; } setTimeout(() => e.target.textContent = 'Caption copy ကူးမယ်', 2500); };
+
+/* ---------- keyboard ---------- */
+const KTH = [
+  { id: 'tazaungdaing', name: '🎈 တန်ဆောင်တိုင်', draw: FV.scenes.tazaungdaing, crop: [.25, .75], key: 'rgba(255,255,255,.16)', spec: 'rgba(255,255,255,.1)', text: '#FFE7C2', acc: '#E53935', accT: '#fff' },
+  { id: 'thadingyut', name: '🏮 သီတင်းကျွတ်', draw: FV.scenes.thadingyut, crop: [.45, .95], key: 'rgba(255,255,255,.15)', spec: 'rgba(255,255,255,.09)', text: '#FFF3D6', acc: '#FFB300', accT: '#2A1B5C' },
+  { id: 'kason', name: '🌳 ကဆုန်', draw: FV.scenes.kason, crop: [.3, .85], key: 'rgba(255,255,255,.55)', spec: 'rgba(255,255,255,.4)', text: '#4E342E', acc: '#2E7D32', accT: '#fff' },
+  { id: 'waso', name: '🌼 ဝါဆို', draw: FV.scenes.waso, crop: [.5, .95], key: 'rgba(255,255,255,.5)', spec: 'rgba(255,255,255,.35)', text: '#1F3A2B', acc: '#E8892B', accT: '#fff' },
+  { id: 'htamane', name: '🍚 ထမနဲ', draw: FV.scenes.htamane, crop: [.45, .95], key: 'rgba(255,255,255,.16)', spec: 'rgba(255,255,255,.1)', text: '#FFE0B2', acc: '#FF7A1A', accT: '#fff' },
+  { id: 'thingyan', name: '💦 သင်္ကြန်', draw: TG.scene, crop: [.36, .86], key: 'rgba(255,255,255,.6)', spec: 'rgba(255,255,255,.42)', text: '#0D47A1', acc: '#E53935', accT: '#fff' },
+  { id: 'yangon', name: 'ရွှေတိဂုံ', draw: S.yangon.draw, crop: [.3, .86], key: 'rgba(255,255,255,.18)', spec: 'rgba(255,255,255,.12)', text: '#FFF4D6', acc: '#E8A33D', accT: '#3B2140' },
+  { id: 'bagan', name: 'ပုဂံ', draw: S.bagan.draw, crop: [.2, .9], key: 'rgba(255,255,255,.55)', spec: 'rgba(255,255,255,.4)', text: '#5A2E1E', acc: '#D84315', accT: '#fff' },
+  { id: 'mandalay', name: 'မန္တလေး', draw: S.mandalay.draw, crop: [.36, .82], key: 'rgba(255,255,255,.16)', spec: 'rgba(255,255,255,.1)', text: '#FFE7C2', acc: '#B23A3A', accT: '#fff' },
+  { id: 'inle', name: 'အင်းလေး', draw: S.inle.draw, crop: [.4, .84], key: 'rgba(255,255,255,.5)', spec: 'rgba(255,255,255,.35)', text: '#14425A', acc: '#3A86A8', accT: '#fff' },
+  { id: 'sule', name: 'ရန်ကုန်ည', draw: S.sule.draw, crop: [.4, .9], key: 'rgba(255,255,255,.14)', spec: 'rgba(255,255,255,.09)', text: '#FFE9B0', acc: '#FFC14D', accT: '#151633' },
+];
+let th = KTH[0], lang = 'my', shift = false, text = '', pending = '', trailE = false, pressed = null, boxes = [];
+const kb = document.getElementById('kb'), field = document.getElementById('field');
+const E = 'ေ', RA = 'ြ', isCons = c => (c >= 'က' && c <= 'အ') || c == 'ဿ', isMed = c => c >= 'ျ' && c <= 'ှ', isMark = c => /\p{M}/u.test(c);
+const K = s => ({ t: 'c', o: s, l: (s.length == 1 && isMark(s)) ? '◌' + s : s, w: 1 });
+const row = s => [...s].map(K), sp = (t, l, w) => ({ t, l, w });
+function layout() {
+  if (lang == 'my') {
+    const r = !shift ? [row("၁၂၃၄၅၆၇၈၉၀"), row("ဆတနမအပကငသစဟ"), row("ေျိ်ါ့ြုူး"), [sp('shift', '⇧', 1), ...row("ဖထခလဘညာယရ"), sp('del', '⌫', 1)]]
+      : [row("ဋဌဍဎဏဠဣဤဥဦ"), row("ဈဝဧ၎ဩဪဒဓဂဃဿ"), row("ဗှီ္ွံဲဇဉ၏"), [sp('shift', '⇧', 1), ...row("၌၍?!()-\"'"), sp('del', '⌫', 1)]];
+    r.push([sp('emo', '😊', 1.5), sp('lang', '🌐', 1), K('၊'), sp('space', 'မြန်မာ', 4.5), K('။'), sp('enter', 'ပို့', 2)]); return r; }
+  const c = s => shift ? s.toUpperCase() : s;
+  return [row(c("qwertyuiop")), row(c("asdfghjkl")), [sp('shift', '⇧', 1.5), ...row(c("zxcvbnm")), sp('del', '⌫', 1.5)], [sp('emo', '😊', 1.5), sp('lang', '🌐', 1), K(','), sp('space', 'English', 4), K('.'), sp('enter', 'Send', 1.5)]];
+}
+const bgCache = {};
+function kbBg(w, h) { const k = th.id + w + 'x' + h; if (bgCache[k]) return bgCache[k]; const o = document.createElement('canvas'); o.width = w * dpr; o.height = h * dpr; const c = o.getContext('2d'); c.scale(dpr, dpr); const full = h / (th.crop[1] - th.crop[0]); c.translate(0, -th.crop[0] * full); th.draw(c, w, full); return bgCache[k] = o; }
+function drawKb() {
+  const W = kb.clientWidth || 310, L = layout(), rh = L.length >= 5 ? 44 : 50, H = rh * L.length + 6;
+  if (kb.width != Math.round(W * dpr) || kb.height != Math.round(H * dpr)) { kb.width = W * dpr; kb.height = H * dpr; kb.style.height = H + 'px'; }
+  const c = kb.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.drawImage(kbBg(W, H), 0, 0, W, H);
+  const max = Math.max(...L.map(r => r.reduce((a, k) => a + k.w, 0))), u = W / max; boxes = []; let y = 3;
+  L.forEach(r => { const units = r.reduce((a, k) => a + k.w, 0); let x = (W - units * u) / 2; r.forEach((k, i) => { const w = k.w * u; boxes.push({ k, x0: i == 0 ? 0 : x, x1: i == r.length - 1 ? W : x + w, y0: y, y1: y + rh, f: [x + 2, y + 3, w - 4, rh - 6] }); x += w; }); y += rh; });
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  boxes.forEach(b => { const k = b.k, f = b.f, acc = k.t == 'enter' || (k.t == 'shift' && shift), spc = k.t != 'c' && k.t != 'space';
+    c.fillStyle = 'rgba(0,0,0,.14)'; c.beginPath(); c.roundRect(f[0], f[1] + 1.5, f[2], f[3], 7); c.fill();
+    c.fillStyle = acc ? th.acc : spc ? th.spec : th.key; c.beginPath(); c.roundRect(...f, 7); c.fill();
+    if (pressed === b) { c.fillStyle = th.acc; c.globalAlpha = .45; c.beginPath(); c.roundRect(...f, 7); c.fill(); c.globalAlpha = 1; }
+    const single = [...k.l].length <= 2 && k.t == 'c'; let size = k.t == 'space' ? 12 : single ? (lang == 'my' ? 17 : 19) : 14;
+    c.font = `${size}px ${FONT}`; const m = c.measureText(k.l).width; if (m > f[2] * .86) c.font = `${size * f[2] * .86 / m}px ${FONT}`;
+    c.fillStyle = acc ? th.accT : th.text; c.globalAlpha = k.t == 'space' ? .65 : 1; c.fillText(k.l, f[0] + f[2] / 2, f[1] + f[3] / 2 + 1); c.globalAlpha = 1; });
+  if (pressed && pressed.k.t == 'c') { const f = pressed.f, w = Math.max(f[2] * 1.4, 40), h = f[3] * 1.2, l = Math.min(Math.max(f[0] + f[2] / 2 - w / 2, 2), W - w - 2), t = Math.max(f[1] - h - 3, 0);
+    c.fillStyle = th.acc; c.beginPath(); c.roundRect(l, t, w, h, 8); c.fill(); c.fillStyle = th.accT; c.font = `26px ${FONT}`; c.fillText(pressed.k.l, l + w / 2, t + h / 2 + 1); }
+}
+function renderField() { field.innerHTML = ''; if (!text) { const p = document.createElement('span'); p.className = 'ph'; p.textContent = 'စာရိုက်ပါ…'; field.appendChild(p); } else field.append(text); const cur = document.createElement('span'); cur.className = 'cur'; field.appendChild(cur); }
+function typeMy(s) { if (s.length != 1) { pending = ''; trailE = false; text += s; return; }
+  if (s == E || (s == RA && (pending || !isCons(text.slice(-1))))) { trailE = false; text += s; pending += s; return; }
+  if (isCons(s) && pending && text.endsWith(pending)) { text = text.slice(0, -pending.length) + s + (pending.includes(RA) ? RA : '') + (pending.includes(E) ? E : ''); trailE = pending.includes(E); pending = ''; return; }
+  if (trailE && isMed(s) && text.endsWith(E)) { text = text.slice(0, -1) + s + E; return; }
+  pending = ''; trailE = false; text += s; }
+const chat = document.getElementById('chat');
+function send(node) { const d = document.createElement('div'); d.className = 'msg me' + (node ? ' img' : ''); if (node) d.appendChild(node); else d.textContent = text; chat.appendChild(d); chat.scrollTop = chat.scrollHeight; }
+function act(k) {
+  switch (k.t) {
+    case 'c': { const o = k.o == '၎' ? '၎င်း' : k.o; if (lang == 'my') typeMy(o); else text += o; if (shift) shift = false; break; }
+    case 'space': pending = ''; trailE = false; text += ' '; break;
+    case 'del': pending = ''; trailE = false; text = [...text].slice(0, -1).join(''); break;
+    case 'enter': if (text.trim()) { send(null); text = ''; } break;
+    case 'shift': shift = !shift; break;
+    case 'lang': lang = lang == 'my' ? 'en' : 'my'; shift = false; pending = ''; break;
+    case 'emo': showEmoji(true); break;
+  }
+  renderField(); drawKb();
+}
+function pos(e) { const r = kb.getBoundingClientRect(); return [(e.clientX - r.left) * (kb.width / dpr) / r.width, (e.clientY - r.top) * (kb.height / dpr) / r.height]; }
+kb.addEventListener('pointerdown', e => { const [x, y] = pos(e); pressed = boxes.find(b => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1) || null; drawKb(); });
+kb.addEventListener('pointerup', () => { const b = pressed; pressed = null; if (b) act(b.k); else drawKb(); });
+kb.addEventListener('pointerleave', () => { pressed = null; drawKb(); });
+function renderThemes() { const box = document.getElementById('themes'); box.innerHTML = ''; KTH.forEach(t => { const b = document.createElement('button'); b.className = 'chip' + (t === th ? ' on' : ''); b.textContent = t.name; b.onclick = () => { th = t; renderThemes(); drawKb(); }; box.appendChild(b); }); }
+/* emoji panel */
+const STK = [...Object.entries(TG.emoji), ...Object.entries(FV.emoji)];
+const PHR = [...upcoming().greet, ...FEST.filter(f => f !== upcoming()).flatMap(f => f.greet)];
+const UNI = '🎉 🎊 🥳 🏮 🎈 🎆 ✨ 🌕 🪔 🙏 🌳 🍃 🌼 🌧️ 🍚 🔥 💦 💧 🔫 🎶 😆 😍 🤪 😎'.split(' ');
+let etab = 0;
+function stickerCanvas(fn, size) { const cv = document.createElement('canvas'); cv.width = size * dpr; cv.height = size * dpr; const c = cv.getContext('2d'); c.scale(dpr, dpr); fn(c, size); return cv; }
+function renderEmoji() {
+  const tabs = document.getElementById('etabs'); tabs.innerHTML = '';
+  [['မြန်မာ Emoji', 0], ['🎉 ပွဲတော်', 1]].forEach(([l, i]) => { const b = document.createElement('button'); b.textContent = l; if (i == etab) b.className = 'on'; b.onclick = () => { etab = i; renderEmoji(); }; tabs.appendChild(b); });
+  const g = document.getElementById('egrid'); g.innerHTML = '';
+  if (etab == 0) STK.forEach(([n, fn]) => { const b = document.createElement('button'); b.setAttribute('aria-label', n); b.appendChild(stickerCanvas(fn, 56)); b.onclick = () => send(stickerCanvas(fn, 84)); g.appendChild(b); });
+  else { PHR.forEach(p => { const b = document.createElement('button'); b.className = 'phrase'; b.textContent = p; b.onclick = () => { text += p + ' '; renderField(); }; g.appendChild(b); });
+    UNI.forEach(u => { const b = document.createElement('button'); b.textContent = u; b.onclick = () => { text += u; renderField(); }; g.appendChild(b); }); }
+}
+function showEmoji(on) { document.getElementById('emoji').classList.toggle('on', on); kb.hidden = on; if (!on) drawKb(); }
+document.getElementById('adx').onclick = () => { document.getElementById('adbar').hidden = true; };
+document.getElementById('eabc').onclick = () => showEmoji(false);
+document.getElementById('esp').onclick = () => { text += ' '; renderField(); };
+document.getElementById('edel').onclick = () => { text = [...text].slice(0, -1).join(''); renderField(); };
+
+/* ---------- Zawgyi ⇄ Unicode (Rabbit rules; the app uses Google's trained detector, this page a simple check) ---------- */
+const RABBIT = {"zg2uni": [{"from": "([ိီွု့႕])\\1+", "to": "$1"}, {"from": "​", "to": ""}, {"from": "ွြ", "to": "ႊ"}, {"from": "(ွ|ႇ)", "to": "ှ"}, {"from": "ြ", "to": "ွ"}, {"from": "(ျ|ၾ|ၿ|ႀ|ႁ|ႂ|ႃ|ႄ)", "to": "ြ"}, {"from": "(်|ၽ)", "to": "ျ"}, {"from": "္", "to": "်"}, {"from": "(ၦ|ၧ)", "to": "္ဆ"}, {"from": "ၪ", "to": "ဉ"}, {"from": "ၫ", "to": "ည"}, {"from": "ၬ", "to": "္ဋ"}, {"from": "ၭ", "to": "္ဌ"}, {"from": "ၮ", "to": "ဍ္ဍ"}, {"from": "ၯ", "to": "ဍ္ဎ"}, {"from": "ၰ", "to": "္ဏ"}, {"from": "(ၱ|ၲ)", "to": "္တ"}, {"from": "ၠ", "to": "္က"}, {"from": "ၡ", "to": "္ခ"}, {"from": "ၢ", "to": "္ဂ"}, {"from": "ၣ", "to": "္ဃ"}, {"from": "ၥ", "to": "္စ"}, {"from": "ၨ", "to": "္ဇ"}, {"from": "ၩ", "to": "္ဈ"}, {"from": "(ၳ|ၴ)", "to": "္ထ"}, {"from": "ၵ", "to": "္ဒ"}, {"from": "ၶ", "to": "္ဓ"}, {"from": "ၷ", "to": "္န"}, {"from": "ၸ", "to": "္ပ"}, {"from": "ၹ", "to": "္ဖ"}, {"from": "ၺ", "to": "္ဗ"}, {"from": "ၼ", "to": "္မ"}, {"from": "ႅ", "to": "္လ"}, {"from": "ဳ", "to": "ု"}, {"from": "ဴ", "to": "ူ"}, {"from": "ဿ", "to": "ူ"}, {"from": "ႆ", "to": "ဿ"}, {"from": "ံႈ", "to": "ႈံ"}, {"from": "ႈ", "to": "ှု"}, {"from": "ႉ", "to": "ှူ"}, {"from": "ႊ", "to": "ွှ"}, {"from": "ျၤ", "to": "ၤျ"}, {"from": "ြ([က-အ])([ၤႋႍ])", "to": "$1ြ$2"}, {"from": "(ေ)?([က-အ၀-၉])(ြ)?ၤ", "to": "င်္$1$2$3"}, {"from": "(ေ)?([က-အ])(ျ|ြ)?ႋ", "to": "င်္$1$2$3ိ"}, {"from": "(ေ)?([က-အ])(ျ)?ႌ", "to": "င်္$1$2$3ီ"}, {"from": "(ေ)?([က-အ])([ျြ])?ႍ", "to": "င်္$1$2$3ံ"}, {"from": "ႎ", "to": "ိံ"}, {"from": "ႏ", "to": "န"}, {"from": "႐", "to": "ရ"}, {"from": "႑", "to": "ဏ္ဍ"}, {"from": "႒", "to": "ဋ္ဌ"}, {"from": "မာ(ၻ|႓)", "to": "မ္ဘာ"}, {"from": "(ၻ|႓)", "to": "္ဘ"}, {"from": "(႔|႕)", "to": "့"}, {"from": "([က-အ])့ဲ", "to": "$1ဲ့"}, {"from": "႖", "to": "္တွ"}, {"from": "႗", "to": "ဋ္ဋ"}, {"from": "ြ([က-အ])([က-အ])?", "to": "$1ြ$2"}, {"from": "([က-အ])ြ်", "to": "ြ$1်"}, {"from": "၇(?=[ာ-ူဲံ-းွး])", "to": "ရ"}, {"from": "ေ၇", "to": "ေရ"}, {"from": "၀(ီ|ု|ို|ူ|ံ|ွ|ှ)", "to": "ဝ$1"}, {"from": "([^၀၁၂၃၄၅၆၇၈၉])၀ါ", "to": "$1ဝါ"}, {"from": "([၀၁၂၃၄၅၆၇၈၉])၀ါ(?!း)", "to": "$1ဝါ"}, {"from": "^၀(?=ါ)", "to": "ဝ"}, {"from": "၀ိ(?! ?/)", "to": "ဝိ"}, {"from": "([^၀-၉])၀([^၀-၉ ]|[၊။])", "to": "$1ဝ$2"}, {"from": "([^၀-၉])၀(?=[\\f\\n\\r])", "to": "$1ဝ"}, {"from": "([^၀-၉])၀$", "to": "$1ဝ"}, {"from": "ေ([က-အဿ])(ှ)?(ျ)?", "to": "$1$2$3ေ"}, {"from": "([က-အ])ေ([ျြွှ]+)", "to": "$1$2ေ"}, {"from": "ဲွ", "to": "ွဲ"}, {"from": "([ိီ])ျ", "to": "ျ$1"}, {"from": "ွျ", "to": "ျွ"}, {"from": "့်", "to": "့်"}, {"from": "ု(ိ|ီ|ံ|့)ု", "to": "ု$1"}, {"from": "(ု|ူ)(ိ|ီ)", "to": "$2$1"}, {"from": "(ှ)(ျ|ြ)", "to": "$2$1"}, {"from": "ဥ(?=[့]?[်ာ])", "to": "ဉ"}, {"from": "ဦ", "to": "ဦ"}, {"from": "စျ", "to": "ဈ"}, {"from": "ံ(ု|ူ)", "to": "$1ံ"}, {"from": "ေ့ှ", "to": "ှေ့"}, {"from": "ေှာ", "to": "ှော"}, {"from": "ၚ", "to": "ါ်"}, {"from": "ေျှ", "to": "ျှေ"}, {"from": "(ိ|ီ)(ွ|ှ)", "to": "$2$1"}, {"from": "ာ္([က-အ])", "to": "္$1ာ"}, {"from": "္ြ်္([က-အ])", "to": "်္$1ြ"}, {"from": "ြ္([က-အ])", "to": "္$1ြ"}, {"from": "ံ္([က-အ])", "to": "္$1ံ"}, {"from": "၎", "to": "၎င်း"}, {"from": "၀(ါ|ာ|ံ)", "to": "ဝ$1"}, {"from": "ဥ္", "to": "ဉ္"}, {"from": "([က-အ])ြေွ", "to": "$1ြွေ"}, {"from": "([က-အ])ျေွ(ှ)?", "to": "$1ျွ$2ေ"}, {"from": "([က-အ])ွေျ", "to": "$1ျွေ"}, {"from": "([က-အ])ေ(္[က-အ]ွ?)", "to": "$1$2ေ"}, {"from": "း်", "to": "်း"}, {"from": "ိ်|်ိ", "to": "ိ"}, {"from": "ို်", "to": "ို"}, {"from": " ့", "to": "့"}, {"from": "့ံ", "to": "ံ့"}, {"from": "[ိ]+", "to": "ိ"}, {"from": "[်]+", "to": "်"}, {"from": "[ွ]+", "to": "ွ"}, {"from": "[့]+", "to": "့"}, {"from": "[ီ]+", "to": "ီ"}, {"from": "ိီ|ီိ", "to": "ီ"}, {"from": "ုိ", "to": "ို"}, {"from": "့့", "to": "့"}, {"from": "ဲဲ", "to": "ဲ"}, {"from": "၄င်း", "to": "၎င်း"}, {"from": "([ိီ])္([က-အ])", "to": "္$2$1"}, {"from": "(ြေ)္([က-အ])", "to": "္$2$1"}, {"from": "ံွ", "to": "ွံ"}, {"from": "၇((?=[က-အ]်)|(?=[ာ-ူဲံ-းွှ]))", "to": "ရ"}], "uni2zg": [{"from": "င်္", "to": "ၤ"}, {"from": "္တွ", "to": "႖"}, {"from": "ါ်", "to": "ၚ"}, {"from": "ိံ", "to": "ႎ"}, {"from": "၎င်း", "to": "၎"}, {"from": "[ဥဉ](?=္)", "to": "ၪ"}, {"from": "ဉ(?=[ုူ])", "to": "ဥ"}, {"from": "[ဥဉ](?=[့]?[်])", "to": "ဥ"}, {"from": "ည(?=[္ွ])", "to": "ၫ"}, {"from": "(္[က-အ])(ိ){0,1}ု", "to": "$1$2ဳ"}, {"from": "(္[က-အ])ူ", "to": "$1ဴ"}, {"from": "န(?=[ိီု်]?[ူွှု္])", "to": "ႏ"}, {"from": "န(?=်ု )", "to": "ႏ"}, {"from": "နြ", "to": "ႏြ"}, {"from": "္က", "to": "ၠ"}, {"from": "္ခ", "to": "ၡ"}, {"from": "္ဂ", "to": "ၢ"}, {"from": "္ဃ", "to": "ၣ"}, {"from": "္စ", "to": "ၥ"}, {"from": "္ဆ", "to": "ၦ"}, {"from": "္ဇ", "to": "ၨ"}, {"from": "္ဈ", "to": "ၩ"}, {"from": "္ဋ", "to": "ၬ"}, {"from": "ဋ္ဌ", "to": "႒"}, {"from": "္ဌ", "to": "ၭ"}, {"from": "ဍ္ဍ", "to": "ၮ"}, {"from": "ဍ္ဎ", "to": "ၯ"}, {"from": "္ဏ", "to": "ၰ"}, {"from": "္တ", "to": "ၱ"}, {"from": "္ထ", "to": "ၳ"}, {"from": "္ဒ", "to": "ၵ"}, {"from": "္ဓ", "to": "ၶ"}, {"from": "္[နႏ]", "to": "ၷ"}, {"from": "္ပ", "to": "ၸ"}, {"from": "္ဖ", "to": "ၹ"}, {"from": "္ဗ", "to": "ၺ"}, {"from": "္ဘ", "to": "ၻ"}, {"from": "္မ", "to": "ၼ"}, {"from": "္လ", "to": "ႅ"}, {"from": "ဿ", "to": "ႆ"}, {"from": "ွှ", "to": "ႊ"}, {"from": "(ၤ)([က-အ])([ျြ]?)ိ", "to": "$2$3ႋ"}, {"from": "(ၤ)([က-အ])([ျြ]?)ီ", "to": "$2$3ႌ"}, {"from": "(ၤ)([က-အ])([ျြ]?)ံ", "to": "$2$3ႍ"}, {"from": "(ၤ)([က-အ၀-၉])([ျြ]?)([ေ]?)", "to": "$2$3$4$1"}, {"from": "ရ(?=([ိီ]?)[ုူွႊ])", "to": "႐"}, {"from": "ဏ္ဍ", "to": "႑"}, {"from": "ဋ္ဋ", "to": "႗"}, {"from": "([က-အႏဩၪၮၯႆ႐႑႒႗႖])([ၠ-ၩၬၭၰ-ၼႅႊ])?([ျ-ှ]*)?ေ", "to": "ေ$1$2$3"}, {"from": "ြှ", "to": "ြႇ"}, {"from": "([က-အႏဩ])([ၠ-ၩၬၭၰ-ၼႅ])?(ြ)", "to": "$3$1$2"}, {"from": "်", "to": "္"}, {"from": "ျ", "to": "်"}, {"from": "ြ", "to": "ျ"}, {"from": "ွ", "to": "ြ"}, {"from": "ှ", "to": "ွ"}, {"from": "([^်ည])ွ([ိီ]?)ု", "to": "$1ႈ$2"}, {"from": "([ရ်ြႊႈ႐])([ူွ])?([ဲံ္ိီႋႌႍႎ]?)(ု)?့", "to": "$1$2$3$4႕"}, {"from": "([ုနူွ])([ဲံ္ိီႋႌႍႎ]?)့", "to": "$1$2႔"}, {"from": "([ျ])([က-အ])([ႇ]?)([ံိီႋႌႍႎ]?)ု", "to": "$1$2$3$4ဳ"}, {"from": "([ျ])([က-အ])([ႇ]?)([ံိီႋႌႍႎ]?)ူ", "to": "$1$2$3$4ဴ"}, {"from": "([်ြညဈဋဌဍဠဥ])([ွ]?)([ံိီႋႌႍႎ]?)ု", "to": "$1$2$3ဳ"}, {"from": "([်ြညဈဋဌဍဠဥ])(ွ?)([ံိီႋႌႍႎ]?)ူ", "to": "$1$2$3ဴ"}, {"from": "([ညဠဉ])ွ", "to": "$1ႇ"}, {"from": "ွူ", "to": "ႉ"}, {"from": "ျ([ကဃဆဏတထဘယလယသဟ])", "to": "ၾ$1"}, {"from": "ၾ([ကဃဆဏတထဘယလယသဟ])([ြႊ])([ဲံိီႋႌႍႎ])", "to": "ႄ$1$2$3"}, {"from": "ၾ([ကဃဆဏတထဘယလယသဟ])([ြႊ])", "to": "ႂ$1$2"}, {"from": "ၾ([ကဃဆဏတထဘယလယသဟ])([ဳဴ]?)([ဲံိီႋႌႍႎ])", "to": "ႀ$1$2$3"}, {"from": "ျ([က-အ])([ြႊ])([ဲံိီႋႌႍႎ])", "to": "ႃ$1$2$3"}, {"from": "ျ([က-အ])([ြႊ])", "to": "ႁ$1$2"}, {"from": "ျ([က-အ])([ဳဴ]?)([ဲံိီႋႌႍႎ])", "to": "ၿ$1$2$3"}, {"from": "်ွ", "to": "ွ်"}, {"from": "်([ြႊ])", "to": "$1ၽ"}, {"from": "([ဳဴ])(ံ?)႔", "to": "$1$2႕"}, {"from": "ႏၱ", "to": "ႏၲ"}, {"from": "ႏၳ", "to": "ႏၴ"}, {"from": "([က-အ])([ၻၦ])ာ", "to": "$1ာ$2"}, {"from": "ာ([ၻၦ])့", "to": "ာ$1႔"}, {"from": "၇((?=[က-အ]္)|(?=[ာ-ူဲံ-းြွ]))", "to": "ရ"}]};
+const RX = { zg2uni: RABBIT.zg2uni.map(r => [new RegExp(r.from, 'g'), r.to]), uni2zg: RABBIT.uni2zg.map(r => [new RegExp(r.from, 'g'), r.to]) };
+const conv = (k, t) => RX[k].reduce((s, [re, to]) => s.replace(re, to), t);
+function zgScore(t) {
+  const z = (t.match(/[\u105a\u1060-\u1097\u1033\u1034]|(^|[\s\u104a\u104b])\u1031[\u1000-\u1021]|\u1039(?![\u1000-\u1021])|[\u103b](?=[\u1000-\u1021])/g) || []).length;
+  const u = (t.match(/\u103e|\u1004\u103a\u1039|[\u1000-\u1021]\u103c|\u1039[\u1000-\u1021]|[\u1000-\u1021][\u103b-\u103e]*\u1031/g) || []).length;
+  return z + u == 0 ? 0 : z / (z + u);
+}
+const zin = document.getElementById('zin'), zout = document.getElementById('zout'), zstat = document.getElementById('zstat');
+function zRefresh() { const t = zin.value; if (!/[\u1000-\u109f]/.test(t)) { zstat.textContent = 'မြန်မာစာ ရိုက်ထည့်ပါ၊ ဒါမှမဟုတ် paste လုပ်ပါ'; zout.textContent = ''; return; }
+  const p = zgScore(t); zstat.textContent = p > .5 ? 'ဇော်ဂျီ ဖြစ်ပါတယ် → ယူနီကုဒ်ကို အလိုအလျောက် ပြောင်းထားပါတယ်' : 'ယူနီကုဒ် ဖြစ်ပါတယ်';
+  zout.textContent = p > .5 ? conv('zg2uni', t) : t; }
+zin.addEventListener('input', zRefresh);
+document.getElementById('z2u').onclick = () => { zout.textContent = conv('zg2uni', zin.value); };
+document.getElementById('u2z').onclick = () => { zout.textContent = conv('uni2zg', zin.value); };
+document.getElementById('zsample').onclick = () => { zin.value = conv('uni2zg', 'မင်္ဂလာ တန်ဆောင်တိုင်ပါ။ ကျွန်တော်တို့ မီးပုံးပျံ လွှတ်ပွဲ သွားကြမယ်နော်။ ဆုတောင်းတိုင်း ပြည့်ပါစေ။'); zRefresh(); };
+document.getElementById('zcopy').onclick = async e => { try { await navigator.clipboard.writeText(zout.textContent); e.target.textContent = 'Copy ကူးပြီးပါပြီ ✓'; } catch (_) { const r = document.createRange(); r.selectNodeContents(zout); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); e.target.textContent = 'စာသားကို ရွေးထားပါတယ်၊ copy ကူးပါ'; } setTimeout(() => e.target.textContent = 'Copy ကူးမယ်', 2500); };
+
+/* ---------- 📸 Filter studio ---------- */
+const fcv = document.getElementById('fcv'), fstat = document.getElementById('fstat');
+const FS = { look: FL.looks[1], fest: fest.id, stickers: new Set(['thanaka', 'padauk']), src: null, photo: null, anchors: [], drag: null, t0: 0, raf: 0 };
+function fSample() { const sp = FL.samplePhoto(540, 960); FS.src = sp.canvas; FS.anchors = sp.anchors; fBake(); fstat.textContent = 'နမူနာပုံပါ။ Sticker ကို ဆွဲရွှေ့ကြည့်ပါ။'; }
+function fBake() { FS.photo = FL.applyLook(FS.src, FS.look); FS.t0 = performance.now(); }
+function fChips(id, items, isOn, onTap) { const box = document.getElementById(id); box.innerHTML = '';
+  items.forEach(([k, label]) => { const b = document.createElement('button'); b.className = 'chip' + (isOn(k) ? ' on' : ''); b.textContent = label; b.setAttribute('aria-pressed', isOn(k)); b.onclick = () => { onTap(k); fRenderChips(); fCaption(); }; box.appendChild(b); }); }
+function fRenderChips() {
+  fChips('flooks', FL.looks.map(l => [l.id, l.name]), k => FS.look.id == k, k => { FS.look = FL.looks.find(l => l.id == k); fBake(); });
+  fChips('ffests', FEST.map(f => [f.id, f.e + ' ' + f.my]).concat([['none', 'Frame မပါ']]), k => FS.fest == k, k => FS.fest = k);
+  fChips('fstk', FL.stickers.map(s => [s.id, s.name]), k => FS.stickers.has(k), k => FS.stickers.has(k) ? FS.stickers.delete(k) : FS.stickers.add(k));
+}
+function fCaption() { const f = FEST.find(x => x.id == FS.fest);
+  const tags = ['#BloomFilter'].concat(f ? [f.tag] : [], FS.stickers.has('thanaka') ? ['#ThanakaChallenge'] : [], ['#Myanmar', '#fyp']);
+  document.getElementById('fcap').textContent = (f ? f.greet[0] + ' ' : '') + '📸 ' + tags.join(' '); }
+function fLoop(now) {
+  const r = fcv.getBoundingClientRect(), W = 360, H = 640; if (fcv.width != W) { fcv.width = W; fcv.height = H; }
+  const t = ((now - FS.t0) / 1000) % 7.5, f = FEST.find(x => x.id == FS.fest);
+  if (FS.photo) FL.render(fcv.getContext('2d'), { photo: FS.photo, anchors: FS.anchors, stickers: FS.stickers, fest: FS.fest, greet: f ? f.greet[0] : '', tag: f ? f.tag : '' }, W, H, t);
+  if (view == 'filter') FS.raf = requestAnimationFrame(fLoop);
+}
+function fToPhoto(e) { // screen → photo pixels (same cover-fit + zoom as FL.render)
+  const r = fcv.getBoundingClientRect(), x = (e.clientX - r.left) * 360 / r.width, y = (e.clientY - r.top) * 640 / r.height;
+  const t = ((performance.now() - FS.t0) / 1000) % 7.5, img = FS.photo, z = 1 + .07 * Math.min(1, t / 6), k = Math.max(360 / img.width, 640 / img.height) * z;
+  const dx = (360 - img.width * k) / 2 + Math.sin(t * .5) * 4, dy = (640 - img.height * k) / 2; return [(x - dx) / k, (y - dy) / k]; }
+fcv.addEventListener('pointerdown', e => { if (!FS.anchors.length) return; const [x, y] = fToPhoto(e);
+  FS.drag = FS.anchors.reduce((b, a) => Math.hypot((a.lx + a.rx) / 2 - x, (a.ly + a.ry) / 2 - y) < Math.hypot((b.lx + b.rx) / 2 - x, (b.ly + b.ry) / 2 - y) ? a : b);
+  FS.last = [x, y]; fcv.setPointerCapture(e.pointerId); document.getElementById('fsize').value = Math.round((FS.drag.s || 1) * 100); });
+fcv.addEventListener('pointermove', e => { if (!FS.drag) return; const [x, y] = fToPhoto(e), [lx, ly] = FS.last, a = FS.drag;
+  a.lx += x - lx; a.rx += x - lx; a.ly += y - ly; a.ry += y - ly; FS.last = [x, y]; });
+fcv.addEventListener('pointerup', () => FS.drag = null);
+document.getElementById('fsize').oninput = e => { const a = FS.drag || FS.anchors[0]; if (a) a.s = e.target.value / 100; };
+document.getElementById('fsample').onclick = fSample;
+document.getElementById('fplay').onclick = () => { FS.t0 = performance.now(); fstat.textContent = 'App ထဲမှာ ဒီ ၇ စက္ကန့် animation ကို MP4 video လုပ်ပြီး TikTok ကို တန်းဖွင့်ပေးပါတယ်။ Caption ကိုလည်း copy ကူးပေးပါတယ်။'; };
+document.getElementById('ffile').onchange = e => { const file = e.target.files[0]; if (!file) return;
+  const img = new Image(); img.onload = async () => {
+    const k = Math.min(1, 1200 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = img.width * k; cv.height = img.height * k; cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    FS.src = cv; let faces = [];
+    try { if ('FaceDetector' in window) faces = await new FaceDetector({ maxDetectedFaces: 6 }).detect(cv); } catch (_) { faces = []; }
+    FS.anchors = faces.length ? faces.map(f => { const b = f.boundingBox, y = b.y + b.height * .4; return { lx: b.x + b.width * .3, ly: y, rx: b.x + b.width * .7, ry: y, s: 1 }; })
+      : [{ lx: cv.width / 2 - cv.width * .07, ly: cv.height * .42, rx: cv.width / 2 + cv.width * .07, ry: cv.height * .42, s: 1 }];
+    fstat.textContent = faces.length ? `မျက်နှာ ${faces.length} ခု တွေ့တယ်။` : 'Sticker ကို မျက်နှာပေါ် ဆွဲတင်ပြီး အရွယ်ကို ချိန်ပါ။ (App ထဲမှာတော့ ML Kit က မျက်နှာကို အလိုအလျောက် ရှာပေးပါတယ်။)';
+    fBake(); URL.revokeObjectURL(img.src); };
+  img.src = URL.createObjectURL(file); };
+function startFilter() { if (!FS.src) fSample(); fRenderChips(); fCaption(); cancelAnimationFrame(FS.raf); FS.raf = requestAnimationFrame(fLoop); }
+
+/* ---------- 🌏 abroad ---------- */
+const AB = { c: 'th' };
+const myD = s => String(s).replace(/[0-9]/g, d => '၀၁၂၃၄၅၆၇၈၉'[d]);
+function abClock(tz) { const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const h = +p.find(x => x.type == 'hour').value, m = p.find(x => x.type == 'minute').value, per = h >= 4 && h <= 11 ? 'မနက်' : h >= 12 && h <= 15 ? 'နေ့လည်' : h >= 16 && h <= 18 ? 'ညနေ' : 'ည';
+  return per + ' ' + myD((h % 12 || 12) + ':' + m); }
+function abDiff() { const now = new Date(), off = tz => { const d = new Date(now.toLocaleString('en-US', { timeZone: tz })); return d - new Date(now.toLocaleString('en-US', { timeZone: 'UTC' })); };
+  const diff = Math.round((off(Intl.DateTimeFormat().resolvedOptions().timeZone) - off('Asia/Yangon')) / 60000); if (!diff) return 'မြန်မာနဲ့ အချိန်တူတယ်';
+  const h = Math.floor(Math.abs(diff) / 60), m = Math.abs(diff) % 60, span = [h ? myD(h) + ' နာရီ' : '', m ? myD(m) + ' မိနစ်' : ''].filter(Boolean).join(' ');
+  return 'ဒီမှာက မြန်မာထက် ' + span + (diff > 0 ? ' စောတယ်' : ' နောက်ကျတယ်'); }
+const money = v => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const kyat = v => money(Math.round(v)) + ' ကျပ်' + (v >= 1e5 ? ` (သိန်း ${money(Math.round(v / 1e4) / 10)})` : '');
+const abC = () => ABROAD.countries.find(c => c.id == AB.c);
+function abTick() { const c = abC(); document.getElementById('amm').textContent = '🇲🇲 မြန်မာ  ' + abClock('Asia/Yangon');
+  document.getElementById('aloc').textContent = c.flag + ' ဒီမှာ  ' + abClock(Intl.DateTimeFormat().resolvedOptions().timeZone); document.getElementById('adiff').textContent = abDiff(); }
+function abMoney() { const c = abC(), num = id => parseFloat(document.getElementById(id).value.replace(/,/g, '').replace(/[၀-၉]/g, d => '၀၁၂၃၄၅၆၇၈၉'.indexOf(d))) || 0;
+  const r = num('arate'), a = num('aamt'), out = document.getElementById('aout');
+  out.textContent = r <= 0 ? 'ငွေလဲနှုန်း အရင်ထည့်ပါ' : a <= 0 ? `1 ${c.sym} = ${kyat(r)}` : `${money(a)} ${c.sym} ≈ ${kyat(a * r)}\n${money(a)} ကျပ် ≈ ${money(a / r)} ${c.sym}`; }
+function abRender() {
+  const c = abC(), langs = { th: 'ထိုင်း', ms: 'မလေး', ja: 'ဂျပန်', ko: 'ကိုရီးယား', zh: 'တရုတ်', en: 'English' };
+  const box = document.getElementById('acountries'); box.innerHTML = '';
+  ABROAD.countries.forEach(x => { const b = document.createElement('button'); b.className = 'chip' + (x.id == AB.c ? ' on' : ''); b.textContent = x.flag + ' ' + x.my; b.setAttribute('aria-pressed', x.id == AB.c); b.onclick = () => { AB.c = x.id; abRender(); }; box.appendChild(b); });
+  document.getElementById('asym1').textContent = '1 ' + c.sym + ' =';
+  document.getElementById('arate').placeholder = 'ကိုယ်ပို့နေကျ ဈေး';
+  document.getElementById('aamt').placeholder = 'ပမာဏ (' + c.sym + ' ဒါမှမဟုတ် ကျပ်)';
+  document.getElementById('aem').innerHTML = `<b>🆘 ${c.my} အရေးပေါ် ဖုန်း</b>` + c.em.map(([w, n]) => `<div class="em"><span>${w}</span><b>📞 ${n}</b></div>`).join('') + '<div style="font-size:11.5px;opacity:.6">သံရုံးဖုန်းတွေက ပြောင်းတတ်လို့ မထည့်ထားပါ။</div>';
+  const ph = document.getElementById('aph'); ph.innerHTML = `<b>💬 စကားပြော (${langs[c.lang]})</b><div style="font-size:12px;opacity:.7">နှိပ်ရင် စာလုံးကြီးနဲ့ ပြပေးမယ်။ ရှေ့က လူကို ပြလို့ရတယ်။</div>`;
+  ABROAD.groups.forEach((g, gi) => { const h = document.createElement('div'); h.textContent = g; h.style.cssText = 'font-weight:700;font-size:12.5px;opacity:.65;margin-top:4px'; ph.appendChild(h);
+    ABROAD.phrases.filter(p => p.g == gi).forEach(p => { const [t, snd] = p.t[c.lang]; const b = document.createElement('button'); b.className = 'ph';
+      b.innerHTML = `<b></b><span></span>`; b.querySelector('b').textContent = t; b.querySelector('span').textContent = p.my + (snd ? ' · ' + snd : '');
+      b.onclick = () => { document.getElementById('abigt').textContent = t; document.getElementById('abigm').textContent = p.my; document.getElementById('abig').hidden = false; }; ph.appendChild(b); }); });
+  abTick(); abMoney(); }
+['arate', 'aamt'].forEach(id => document.getElementById(id).addEventListener('input', abMoney));
+document.getElementById('abigc').onclick = () => document.getElementById('abig').hidden = true;
+setInterval(() => { if (view == 'abroad') abTick(); }, 15000);
+
+/* ---------- notes + routing ---------- */
+const NOTES = {
+  home: `<h2>Wallpaper</h2><span class="tag">ပွဲတော် · မြန်မာမြို့ · ပန်း</span>
+<ul><li>ပွဲတော် ၆ ခု (တန်ဆောင်တိုင်၊ သီတင်းကျွတ်၊ သင်္ကြန်၊ ကဆုန်၊ ဝါဆို၊ ထမနဲ)၊ မြန်မာမြို့တွေနဲ့ ပန်း wallpaper တွေကို ကြည့်ပါ။ ရက်စွဲနဲ့ အချိန်ကို မြန်မာလို ပြထားပါတယ်။</li>
+<li>App ထဲမှာ wallpaper တစ်ခုကို နှိပ်ရင် editor ပွင့်ပြီး sticker နဲ့ စာ ထည့်လို့ရပါတယ်။ ပြီးရင် Save ဒါမှမဟုတ် Set လုပ်လို့ရပါတယ်။</li>
+<li>Banner က ရောက်လာမယ့် ပွဲတော်ကို အလိုအလျောက် ပြပါတယ် (အခုဆို တန်ဆောင်တိုင်)။ နှိပ်ရင် ကံကြမ္မာကတ်ကို ရောက်ပါတယ်။</li></ul>`,
+  fortune: `<h2>ပွဲတော် ကံကြမ္မာ</h2><span class="tag">#BloomFestival · TikTok trend</span>
+<ul><li>ပွဲတော်ရွေးပြီး နာမည်ရိုက်ကာ "ကြည့်မယ်" ကို နှိပ်ပါ။ ပွဲတော်အလိုက် ကြွေကျမယ့်၊ တက်လာမယ့်အရာ မတူပါဘူး: မီးပုံးပျံ၊ ဆီမီးအလင်း၊ ညောင်ရွက်၊ မိုးစက်၊ မီးပွား၊ ပိတောက်။</li>
+<li>နာမည်တူရင် ကံကြမ္မာလည်း တူပါတယ်၊ ဒါကြောင့် သူငယ်ချင်းတွေနဲ့ ယှဉ်ကြည့်လို့ရပါတယ်။</li>
+<li>App ထဲမှာဆိုရင် ဒီ animation ကို video ထုတ်ပြီး TikTok ကို တန်းဖွင့်ပေးပါတယ်။ Hashtag ပါတဲ့ caption ကိုလည်း copy ကူးပေးထားပါတယ်။</li></ul>`,
+  filter: `<h2>📸 Bloom Filter</h2><span class="tag">#BloomFilter · #ThanakaChallenge</span>
+<ul><li>မျက်နှာပေါ်ကို <b>သနပ်ခါး</b> (အရွက်ပုံနဲ့)၊ <b>ပိတောက်ပန်း</b>၊ <b>နေကာမျက်မှန်</b>၊ <b>ခေါင်းပေါင်း</b> တွေ တပ်လို့ရပါတယ်။ ပုံကို ဆွဲပြီး နေရာရွှေ့လို့ရပါတယ်။ Slider နဲ့ အရွယ်ချိန်လို့ရပါတယ်။</li>
+<li>Filter ၇ မျိုး ရှိပါတယ်: ရေကြည်၊ ပုဂံရွှေ၊ ပိတောက်၊ ရုပ်ရှင်ဟောင်း၊ ညမီး၊ အဖြူအမဲ၊ မူရင်း။ ပွဲတော် frame ၆ မျိုးမှာ ပွဲတော်အလိုက် ကြွေကျတဲ့အရာနဲ့ နှုတ်ခွန်းဆက်စကား ပါပါတယ်။</li>
+<li>"ပုံရွေးမယ်" နဲ့ ကိုယ့်ပုံကို စမ်းကြည့်လို့ရပါတယ်။ ပုံက ဒီ browser ထဲမှာပဲ ရှိနေပြီး ဘယ်ကိုမှ မပို့ပါဘူး။</li>
+<li>App ထဲမှာဆိုရင် ML Kit က မျက်နှာတိုင်းကို (၆ ယောက်အထိ) ရှာပြီး sticker တပ်ပေးပါတယ်။ ၇ စက္ကန့် MP4 video လုပ်ပြီး TikTok ကို တန်းဖွင့်ပေးပါတယ်။ Caption ကိုလည်း copy ကူးပေးပါတယ်။</li></ul>`,
+  abroad: `<h2>🌏 ပြည်ပရောက် မြန်မာများ</h2><span class="tag">ထိုင်း · မလေး · စင်ကာပူ · ဂျပန် · ကိုရီးယား · ထိုင်ဝမ် …</span>
+<ul><li>နိုင်ငံ ၁၀ ခုထဲက ရွေးလို့ရပါတယ်။ ရွေးထားတဲ့ နိုင်ငံအလိုက် စကားပြော ဘာသာ၊ ငွေကြေးနဲ့ အရေးပေါ်ဖုန်း ပြောင်းပါတယ်။</li>
+<li><b>မြန်မာစံတော်ချိန်</b>ကို ကီးဘုတ် toolbar မှာ အမြဲ ပြထားပါတယ် (🇲🇲 ည ၉:၃၀)။ အိမ်ကို ဖုန်းဆက်ဖို့ အချိန်ကြည့်ရ လွယ်ပါတယ်။</li>
+<li><b>ငွေလဲနှုန်း:</b> ကိုယ်ပို့နေကျ ဈေးကို ကိုယ်တိုင်ထည့်ပါ။ ပမာဏ ထည့်ရင် ကျပ်နဲ့ သိန်းကို တွက်ပြပါတယ်။ ကီးဘုတ်ရဲ့ 💱 မှာ ဂဏန်းနှိပ်ပြီး "5,000 ฿ ≈ … ကျပ် (သိန်း …)" လို့ chat ထဲ တန်းရိုက်ထည့်ပေးပါတယ်။</li>
+<li><b>စကားပြော ၂၄ ခွန်း</b> (ဆေးရုံ၊ ရဲ၊ လစာ၊ ခွင့်၊ အိမ်ငှား…): နှိပ်ရင် စာလုံးကြီးနဲ့ ပြပေးလို့ ရှေ့က လူကို ပြလို့ရပါတယ်။ ကီးဘုတ်ထဲမှာဆိုရင် နှိပ်လိုက်တာနဲ့ ထိုဘာသာနဲ့ ရိုက်ထည့်ပေးပါတယ်။</li>
+<li><b>အရေးပေါ်ဖုန်း:</b> နှိပ်ရင် ဖုန်းခေါ်တဲ့ app မှာ နံပါတ်ကို ထည့်ပေးပါတယ်။ ကိုယ်တိုင် ခေါ်မှ ခေါ်ပါတယ်။</li></ul>`,
+  convert: `<h2>ဇော်ဂျီ ⇄ ယူနီကုဒ်</h2><span class="tag">Rabbit + myanmar-tools</span>
+<ul><li>"ဇော်ဂျီ နမူနာစာ ထည့်မယ်" ကို နှိပ်ကြည့်ပါ။ ဇော်ဂျီစာဆိုတာကို သိပြီး ယူနီကုဒ်ကို အလိုအလျောက် ပြောင်းပေးပါတယ်။ (ဒီ browser ထဲမှာ ယူနီကုဒ်ဖောင့်နဲ့ ပြလို့ ဇော်ဂျီစာက ကွဲပြီး ပေါ်ပါမယ်။)</li>
+<li>ကီးဘုတ်ထဲမှာ: toolbar က <b>Z⇄U</b> ကို နှိပ်ရင် ရွေးထားတဲ့စာ ဒါမှမဟုတ် စာကွက်တစ်ခုလုံးကို ပြောင်းပေးပါတယ်။</li>
+<li>ဇော်ဂျီစာကို copy ကူးထားရင် ကီးဘုတ်ထိပ်မှာ "ယူနီကုဒ်နဲ့ paste မယ်" ဆိုတဲ့ ခလုတ် ပေါ်လာပါတယ်။</li>
+<li>ဘယ် app မှာမဆို စာကို ရွေးပြီး menu ထဲက "ဇော်ဂျီ ⇄ ယူနီကုဒ်" ကို နှိပ်ရင် ချက်ချင်း ပြောင်းပေးပါတယ်။</li></ul>`,
+  keyboard: `<h2>ကီးဘုတ် + မြန်မာ Emoji</h2><span class="tag">Messenger မှာ စမ်းကြည့်</span>
+<ul><li>ကီးတွေကို နှိပ်ပြီး ရိုက်ကြည့်ပါ။ ေ ကို အရင်နှိပ်ပြီးမှ က ကို နှိပ်ရင် ကေ လို့ မှန်မှန်ကန်ကန် ထွက်ပါတယ်။</li>
+<li>🌐 နဲ့ English ကို ပြောင်းလို့ရပါတယ်။ အပေါ်က chip တွေနဲ့ theme ပြောင်းလို့ရပါတယ်။</li>
+<li>ကီးဘုတ်ထိပ်က <b>Ad</b> ဘားက AdMob ကြော်ငြာနေရာပါ။ ✕ နှိပ်ရင် ၃၀ မိနစ် ပိတ်ထားပါမယ်။ Password နဲ့ ဖုန်းနံပါတ် ရိုက်တဲ့နေရာမှာ မပြပါဘူး။</li>
+<li>😊 ကို နှိပ်ပြီး မြန်မာ emoji ၂၃ ခုထဲက တစ်ခုကို ရွေးရင် ပုံအဖြစ် ချက်ချင်း ပို့ပါတယ်။ 🎉 tab မှာ ပွဲတော်တိုင်းအတွက် နှုတ်ခွန်းဆက်စကား ပါပါတယ်။</li></ul>`,
+};
+let view = 'home';
+function go(v) {
+  if (!NOTES[v]) v = 'home'; view = v;
+  ['home', 'fortune', 'keyboard', 'filter', 'abroad', 'convert'].forEach(id => { const el = document.getElementById('v-' + id); el.hidden = id != v; el.style.display = id == v ? 'flex' : 'none'; document.getElementById('t-' + id).setAttribute('aria-selected', id == v); });
+  document.getElementById('notes').innerHTML = NOTES[v];
+  if (location.hash != '#' + v) history.replaceState(null, '', '#' + v);
+  if (v == 'home') renderHome();
+  if (v == 'fortune') { renderFestChips(); startFortune(); }
+  if (v == 'filter') startFilter();
+  if (v == 'abroad') abRender();
+  if (v == 'convert' && !zin.value) document.getElementById('zsample').click();
+  if (v == 'keyboard') { renderThemes(); renderField(); renderEmoji(); requestAnimationFrame(drawKb); }
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => go(b.dataset.view));
+window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+const start = () => go(location.hash.slice(1) || 'home');
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start, start);
+})();
+</script>

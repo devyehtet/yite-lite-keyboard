@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Thingyan</title>
+<style>body{margin:0;background:#eef;font-family:sans-serif;display:flex;gap:14px;padding:12px}#e{display:grid;grid-template-columns:repeat(4,96px);gap:8px;align-content:start}#e canvas{width:96px;height:96px;background:#fff;border-radius:12px}</style></head>
+<body><canvas id="s" style="width:220px;height:476px;border-radius:16px"></canvas><canvas id="k" style="width:340px;height:230px;border-radius:12px"></canvas><div id="e"></div>
+<script src="thingyan.js"></script><script>
+const s=document.getElementById('s');s.width=440;s.height=952;let c=s.getContext('2d');c.scale(2,2);TG.scene(c,220,476);
+const k=document.getElementById('k');k.width=680;k.height=460;c=k.getContext('2d');c.scale(2,2);const full=230/(.86-.36);c.save();c.translate(0,-.36*full);TG.scene(c,340,full);c.restore();
+c.fillStyle='rgba(255,255,255,.55)';[10,9,9,6].forEach((n,r)=>{const u=34,off=(340-n*u)/2;for(let i=0;i<n;i++){c.beginPath();c.roundRect(off+i*u+2.5,40+r*47+3,u-5,40,7);c.fill();}});
+Object.keys(TG.emoji).forEach(n=>{const cv=document.createElement('canvas');cv.width=192;cv.height=192;const x=cv.getContext('2d');x.scale(2,2);TG.emoji[n](x,96);document.getElementById('e').appendChild(cv);});
+</script></body></html>

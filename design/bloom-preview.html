@@ -1,0 +1,1321 @@
+<title>Bloom App Preview</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Layout: a phone frame on the left, notes on the right; stacks on narrow screens. */
+:root{
+  --bg:#EAF6FD; --surface:#FFFFFF; --ink:#13324A; --muted:#4B6A80; --line:#CFE3EF;
+  --accent:#0288D1; --gold:#FFC400; --red:#E53935; --frame:#1B2733;
+  --f-my:"Padauk","Noto Sans Myanmar","Myanmar Text",sans-serif;
+  --f-ui:"Nunito","Padauk",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0C1A26;--surface:#132634;--ink:#E6F3FB;--muted:#9DB8CB;--line:#24425A;--accent:#4FC3F7;--frame:#05090D;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C1A26;--surface:#132634;--ink:#E6F3FB;--muted:#9DB8CB;--line:#24425A;--accent:#4FC3F7;--frame:#05090D;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--f-my);font-size:28px;line-height:1.5;margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:0;font-size:15px;line-height:1.7;font-family:var(--f-my)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:600 15px var(--f-my);padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stage{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.phone{flex:none;width:330px;max-width:100%;background:var(--frame);border-radius:42px;padding:10px;box-shadow:0 18px 40px rgba(2,60,100,.25)}
+.screen{position:relative;height:660px;border-radius:32px;overflow:hidden;background:#F4FAFE;display:flex;flex-direction:column;color:#13324A}
+.notes{flex:1;min-width:0;max-width:440px;display:flex;flex-direction:column;gap:14px;font-family:var(--f-my);line-height:1.8;font-size:15px}
+.notes h2{font-size:19px;margin:0}
+.notes ul{margin:0;padding-left:20px;color:var(--muted)}
+.notes .tag{display:inline-block;background:var(--gold);color:#3A2A00;font-weight:700;padding:2px 10px;border-radius:999px;font-family:var(--f-ui);font-size:13px}
+/* in-phone UI */
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;font-weight:800;font-size:19px}
+.bar small{font:600 12px var(--f-ui);background:#E1F0FA;padding:5px 10px;border-radius:999px;color:#0D47A1}
+.banner{margin:0 12px 8px;border-radius:16px;padding:12px 14px;color:#fff;background:linear-gradient(90deg,#0288D1,#FFC400);font:700 14px/1.6 var(--f-my);cursor:pointer;border:0;text-align:left}
+.chips{display:flex;gap:6px;padding:4px 12px 8px;overflow-x:auto}
+.chip{flex:none;font:600 13px var(--f-my);padding:5px 12px;border-radius:999px;border:1px solid #BFD9EA;background:#fff;color:#13324A;cursor:pointer}
+.chip.on{background:#13324A;color:#fff;border-color:#13324A}
+.grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 12px 16px;align-content:start}
+.card{cursor:pointer;border:0;background:none;padding:0;text-align:left}
+.card canvas{width:100%;aspect-ratio:9/19.5;border-radius:14px;display:block}
+.card span{display:block;font:600 12px var(--f-my);margin-top:4px;color:#3B5568}
+.fort{flex:1;overflow-y:auto;padding:4px 14px 16px;display:flex;flex-direction:column;gap:8px}
+.fort h3{margin:0;font:700 20px var(--f-my);color:#0D47A1}
+.row{display:flex;gap:6px}
+.row input{flex:1;min-width:0;font:16px var(--f-my);padding:8px 10px;border-radius:10px;border:1.5px solid #BFD9EA;background:#fff;color:#13324A}
+.btn{font:700 14px var(--f-my);border:0;border-radius:10px;padding:9px 12px;cursor:pointer;background:#E53935;color:#fff}
+.btn.dark{background:#111;width:100%}
+.btn.ghost{background:#fff;color:#0D47A1;border:1.5px solid #BFD9EA;width:100%}
+.err{color:#C62828;font:13px var(--f-my);min-height:0}
+#fcard{width:100%;aspect-ratio:9/16;border-radius:14px;display:block}
+.cap{font:12.5px/1.7 var(--f-my);background:#fff;border-radius:10px;padding:8px 10px;white-space:pre-wrap;color:#24425A;border:1px solid #D5E7F2}
+.chat{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:#E8F1F7}
+.msg{max-width:78%;padding:7px 11px;border-radius:16px;font:15px/1.6 var(--f-my);word-break:break-word}
+.msg.them{background:#fff;align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:#0288D1;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.img{background:none;padding:0}
+.msg.img canvas{width:84px;height:84px;display:block}
+.compose{display:flex;gap:6px;align-items:center;padding:6px 10px;background:#fff;border-top:1px solid #D5E7F2}
+.field{flex:1;min-height:34px;border-radius:17px;background:#EEF5FA;padding:6px 12px;font:15px/1.5 var(--f-my);color:#13324A;white-space:pre-wrap;word-break:break-word}
+.field .ph{color:#8AA3B5}
+.field .cur{display:inline-block;width:2px;height:1.1em;background:#0288D1;vertical-align:-.15em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.field .cur{animation:none}}
+.themes{display:flex;gap:5px;padding:6px 8px;overflow-x:auto;background:#fff}
+.themes .chip{font-size:12px;padding:4px 10px}
+#kb{width:100%;display:block;touch-action:none;cursor:pointer}
+.emoji{display:none;background:#fff}
+.emoji.on{display:block}
+.etabs{display:flex;gap:4px;padding:6px 8px}
+.etabs button{flex:1;border:0;border-radius:8px;padding:6px 0;font:16px var(--f-my);background:#EEF5FA;cursor:pointer;color:#13324A}
+.etabs button.on{background:#0288D1;color:#fff}
+.egrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 8px;height:214px;overflow-y:auto;align-content:start}
+.egrid button{border:0;background:#F4FAFE;border-radius:10px;padding:2px;cursor:pointer;font:24px/1.4 var(--f-my);color:#13324A}
+.egrid button canvas{width:100%;aspect-ratio:1;display:block}
+.egrid .phrase{grid-column:1/-1;font-size:14px;text-align:left;padding:7px 10px;background:#E1F0FA}
+.ebot{display:flex;gap:6px;padding:6px 8px 10px}
+.ebot button{border:0;border-radius:8px;padding:9px;background:#E1F0FA;font:700 13px var(--f-ui);cursor:pointer;color:#13324A}
+.ebot .sp{flex:1}
+.adbar{position:relative;height:50px;background:#F1F3F4;border-top:1px solid #DADCE0;display:flex;align-items:center;justify-content:center}
+.adbody{font:13px var(--f-my);color:#3C4043;background:#fff;border:1px dashed #9AA0A6;border-radius:6px;padding:6px 12px}
+.adl{position:absolute;left:0;top:0;background:rgba(0,0,0,.55);color:#fff;font:600 9px var(--f-ui);padding:1px 4px}
+.adx{position:absolute;right:0;top:0;width:22px;height:22px;border:0;background:rgba(0,0,0,.45);color:#fff;cursor:pointer;font-size:12px}
+[hidden]{display:none!important}
+.acard{background:#fff;border-radius:14px;padding:10px 12px;border:1px solid #D5E7F2;color:#13324A;font:14px/1.6 var(--f-my);display:flex;flex-direction:column;gap:6px}
+.acard .ph{background:#F1F7FB;border-radius:10px;padding:7px 10px;cursor:pointer;border:0;text-align:left;font:inherit;color:inherit}
+.acard .ph b{display:block;font-size:16px}
+.acard .ph span{font-size:12px;opacity:.75}
+.acard .em{display:flex;justify-content:space-between;align-items:center;background:#F1F7FB;border-radius:10px;padding:7px 10px}
+.acard .em b{color:#C62828}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Bloom ❀ App Preview</h1>
+    <p class="lead">ဖုန်းပုံလေးထဲမှာ တကယ့် app လိုပဲ နှိပ်စမ်းကြည့်လို့ရပါတယ်။ ပုံတွေအားလုံးကို code နဲ့ ဆွဲထားတာပါ။</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Screens">
+    <button class="tab" role="tab" id="t-home" data-view="home">🏠 Wallpaper</button>
+    <button class="tab" role="tab" id="t-fortune" data-view="fortune">🎉 ပွဲတော် ကံကြမ္မာ</button>
+    <button class="tab" role="tab" id="t-keyboard" data-view="keyboard">⌨ ကီးဘုတ် + Emoji</button>
+    <button class="tab" role="tab" id="t-filter" data-view="filter">📸 Filter</button>
+    <button class="tab" role="tab" id="t-abroad" data-view="abroad">🌏 ပြည်ပ</button>
+    <button class="tab" role="tab" id="t-convert" data-view="convert">Z⇄U ဇော်ဂျီ</button>
+  </nav>
+  <div class="stage">
+    <div class="phone"><div class="screen">
+
+      <section id="v-home" class="screen-view" style="display:flex;flex-direction:column;height:100%">
+        <div class="bar">❀ Bloom <small>⌨ Keyboard</small></div>
+        <button class="banner" id="toFortune"></button>
+        <div class="chips" id="cats"></div>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <section id="v-fortune" class="screen-view" hidden style="flex-direction:column;height:100%">
+        <div class="bar">‹ <span style="font:700 16px var(--f-my)" id="ftitle">ပွဲတော် ကံကြမ္မာ</span><small id="ftag"></small></div>
+        <div class="chips" id="fchips"></div>
+        <div class="fort">
+          <div class="row"><input id="nm" type="text" value="မေမြတ်" aria-label="နာမည်"><button class="btn" id="go">ကြည့်မယ်</button></div>
+          <div class="err" id="err"></div>
+          <canvas id="fcard"></canvas>
+          <button class="btn dark" id="tt">TikTok video လုပ်ပြီး share မယ်</button>
+          <div class="err" id="ttnote" style="color:#0D47A1"></div>
+          <button class="btn ghost" id="replay">နောက်တစ်ခေါက် ပြန်ကြည့်မယ်</button>
+          <div class="cap" id="cap"></div>
+          <button class="btn ghost" id="copy">Caption copy ကူးမယ်</button>
+        </div>
+      </section>
+
+      <section id="v-keyboard" class="screen-view" hidden style="flex-direction:column;height:100%">
+        <div class="bar" style="font-size:16px">‹ မေမြတ် 🌼 <small>Messenger</small></div>
+        <div class="chat" id="chat">
+          <div class="msg them">သင်္ကြန်ရောက်ပြီနော် 💦</div>
+          <div class="msg them">ဘယ်မဏ္ဍပ် သွားမလဲ? 😆</div>
+        </div>
+        <div class="compose"><div class="field" id="field"></div></div>
+        <div class="adbar" id="adbar"><span class="adl">Ad</span><div class="adbody"><b>Test ad</b> · AdMob banner (ကီးဘုတ်ထိပ်)</div><button class="adx" id="adx" aria-label="ကြော်ငြာ ခဏပိတ်မယ်">✕</button></div>
+        <div class="themes" id="themes"></div>
+        <canvas id="kb"></canvas>
+        <div class="emoji" id="emoji">
+          <div class="etabs" id="etabs"></div>
+          <div class="egrid" id="egrid"></div>
+          <div class="ebot"><button id="eabc">ABC</button><button class="sp" id="esp">space</button><button id="edel">⌫</button></div>
+        </div>
+      </section>
+
+      <section id="v-filter" class="screen-view" hidden style="flex-direction:column;height:100%">
+        <div class="bar">‹ <span style="font:700 16px var(--f-my)">📸 Bloom Filter</span><small>TikTok</small></div>
+        <div class="fort" style="padding-top:0">
+          <canvas id="fcv" style="flex:none;width:100%;aspect-ratio:9/16;border-radius:14px;display:block;touch-action:none;cursor:grab"></canvas>
+          <div class="err" id="fstat" style="color:#0D47A1;flex:none;min-height:0;line-height:1.7"></div>
+          <div class="chips" id="flooks" style="padding:0;flex:none"></div>
+          <div class="chips" id="ffests" style="padding:0;flex:none"></div>
+          <div class="chips" id="fstk" style="padding:0;flex:none"></div>
+          <label style="flex:none;font:600 12px var(--f-my);color:#3B5568;display:flex;gap:8px;align-items:center">Sticker အရွယ် <input type="range" id="fsize" min="40" max="250" value="100" style="flex:1"></label>
+          <div class="row" style="flex:none"><label class="btn ghost" style="flex:1;text-align:center">🖼 ပုံရွေးမယ်<input type="file" id="ffile" accept="image/*" hidden></label><button class="btn ghost" id="fsample" style="flex:1">နမူနာပုံ</button></div>
+          <button class="btn dark" id="fplay" style="flex:none">▶ TikTok video အစမ်းကြည့်မယ်</button>
+          <div class="cap" id="fcap" style="flex:none"></div>
+        </div>
+      </section>
+
+      <section id="v-abroad" class="screen-view" hidden style="flex-direction:column;height:100%;position:relative">
+        <div class="bar">‹ <span style="font:700 16px var(--f-my)">🌏 ပြည်ပရောက် မြန်မာ</span><small>Bloom</small></div>
+        <div class="chips" id="acountries" style="flex:none"></div>
+        <div class="fort" style="padding-top:0">
+          <div class="acard" style="flex:none"><div id="amm" style="font:700 19px var(--f-my)"></div><div id="aloc" style="font:15px var(--f-my)"></div><div id="adiff" style="font:12.5px var(--f-my);opacity:.7"></div></div>
+          <div class="acard" style="flex:none"><b>💱 ငွေလဲနှုန်း တွက်မယ်</b>
+            <div style="font:12px var(--f-my);opacity:.7">ကိုယ်ပို့နေကျ ဈေးကို ထည့်ပါ။ ဘဏ်ဈေးနဲ့ ပြင်ပဈေး မတူနိုင်ပါ။</div>
+            <div class="row" style="align-items:center"><span id="asym1"></span><input id="arate" inputmode="decimal" aria-label="ငွေလဲနှုန်း"><span>ကျပ်</span></div>
+            <div class="row"><input id="aamt" inputmode="decimal" aria-label="ပမာဏ"></div>
+            <div id="aout" style="font:700 15px/1.8 var(--f-my);white-space:pre-line"></div></div>
+          <div class="acard" style="flex:none" id="aem"></div>
+          <div class="acard" style="flex:none" id="aph"></div>
+        </div>
+        <div id="abig" hidden style="position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px">
+          <div style="background:#fff;border-radius:16px;padding:22px;text-align:center;width:100%"><div id="abigt" style="font:700 30px/1.4 var(--f-my);color:#13324A"></div><div id="abigm" style="font:14px var(--f-my);color:#4B6A80;margin:10px 0 16px"></div><button class="btn" id="abigc" style="width:100%">ပိတ်မယ်</button></div>
+        </div>
+      </section>
+
+      <section id="v-convert" class="screen-view" hidden style="flex-direction:column;height:100%">
+        <div class="bar">‹ <span style="font:700 16px var(--f-my)">ဇော်ဂျီ ⇄ ယူနီကုဒ်</span><small>Z⇄U</small></div>
+        <div class="fort">
+          <label for="zin" style="font:600 13px var(--f-my);color:#3B5568">စာကို ဒီမှာ paste လုပ်ပါ</label>
+          <textarea id="zin" rows="5" style="font:16px/1.7 var(--f-my);padding:8px 10px;border-radius:10px;border:1.5px solid #BFD9EA;background:#fff;color:#13324A;resize:vertical"></textarea>
+          <div id="zstat" class="cap" style="font-weight:700"></div>
+          <div class="row"><button class="btn" id="z2u" style="flex:1;background:#0288D1">→ ယူနီကုဒ်</button><button class="btn" id="u2z" style="flex:1;background:#6D4C41">→ ဇော်ဂျီ</button></div>
+          <div id="zout" class="cap" style="font-size:16px;min-height:80px"></div>
+          <button class="btn ghost" id="zcopy">Copy ကူးမယ်</button>
+          <button class="btn ghost" id="zsample">ဇော်ဂျီ နမူနာစာ ထည့်မယ်</button>
+        </div>
+      </section>
+
+    </div></div>
+
+    <aside class="notes" id="notes"></aside>
+  </div>
+</div>
+
+<script>
+// Myanmar city wallpaper scenes, drawn procedurally. Coordinates scale with width (u = w/360).
+const Scenes = (() => {
+  function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function vgrad(c, w, y0, y1, stops) {
+    const g = c.createLinearGradient(0, y0, 0, y1);
+    stops.forEach((col, i) => g.addColorStop(i / (stops.length - 1), col));
+    return g;
+  }
+  function fillRect(c, x, y, w, h, f) { c.fillStyle = f; c.fillRect(x, y, w, h); }
+  function circle(c, x, y, r, f) { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+  function glow(c, x, y, r, col) {
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, col); g.addColorStop(1, col.replace(/,[^,]*\)$/, ',0)'));
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  }
+  function goldGrad(c, cx, W) {
+    const g = c.createLinearGradient(cx - W / 2, 0, cx + W / 2, 0);
+    g.addColorStop(0, '#9C6B12'); g.addColorStop(0.35, '#FFD966'); g.addColorStop(0.55, '#FFE9A3'); g.addColorStop(1, '#A8741A');
+    return g;
+  }
+  // Burmese stupa (zedi): terraces, bell, rings, spire, hti umbrella.
+  function stupa(c, cx, by, H, fill) {
+    const W = H * 0.62;
+    c.fillStyle = fill || goldGrad(c, cx, W);
+    let y = by;
+    [[1, .06], [.86, .055], [.74, .05]].forEach(([fw, fh]) => { c.fillRect(cx - W * fw / 2, y - H * fh, W * fw, H * fh); y -= H * fh; });
+    const y0 = y;
+    c.beginPath();
+    c.moveTo(cx - .33 * W, y0);
+    c.bezierCurveTo(cx - .34 * W, y0 - .16 * H, cx - .16 * W, y0 - .27 * H, cx - .1 * W, y0 - .32 * H);
+    c.lineTo(cx + .1 * W, y0 - .32 * H);
+    c.bezierCurveTo(cx + .16 * W, y0 - .27 * H, cx + .34 * W, y0 - .16 * H, cx + .33 * W, y0);
+    c.closePath(); c.fill();
+    let ry = y0 - .32 * H;
+    [.2, .17, .14, .12].forEach(rw => { c.fillRect(cx - rw * W / 2, ry - .025 * H, rw * W, .025 * H); ry -= .028 * H; });
+    c.beginPath();
+    c.moveTo(cx - .07 * W, ry);
+    c.quadraticCurveTo(cx - .05 * W, ry - .2 * H, cx, by - .9 * H);
+    c.quadraticCurveTo(cx + .05 * W, ry - .2 * H, cx + .07 * W, ry);
+    c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(cx - .06 * W, by - .885 * H); c.lineTo(cx, by - .93 * H); c.lineTo(cx + .06 * W, by - .885 * H); c.closePath(); c.fill();
+    c.fillRect(cx - H * .004, by - H, H * .008, H * .08);
+    c.beginPath(); c.arc(cx, by - H, H * .012, 0, 7); c.fill();
+  }
+  // Bagan-style temple with terraces and curved shikhara spire.
+  function temple(c, cx, by, H, fill, door) {
+    const W = H * 1.05;
+    c.fillStyle = fill;
+    c.fillRect(cx - W / 2, by - .26 * H, W, .26 * H);
+    c.fillRect(cx - .4 * W, by - .4 * H, .8 * W, .14 * H);
+    c.fillRect(cx - .3 * W, by - .5 * H, .6 * W, .1 * H);
+    [[-.5, .26], [.5, .26], [-.4, .4], [.4, .4]].forEach(([fx, fy]) => {
+      c.beginPath(); c.moveTo(cx + fx * W - .04 * W, by - fy * H); c.lineTo(cx + fx * W, by - fy * H - .1 * H); c.lineTo(cx + fx * W + .04 * W, by - fy * H); c.fill();
+    });
+    c.beginPath();
+    c.moveTo(cx - .2 * W, by - .5 * H);
+    c.quadraticCurveTo(cx - .17 * W, by - .78 * H, cx - .04 * W, by - .9 * H);
+    c.lineTo(cx, by - H);
+    c.lineTo(cx + .04 * W, by - .9 * H);
+    c.quadraticCurveTo(cx + .17 * W, by - .78 * H, cx + .2 * W, by - .5 * H);
+    c.closePath(); c.fill();
+    if (door) {
+      c.fillStyle = door;
+      c.beginPath(); c.moveTo(cx - .07 * W, by); c.lineTo(cx - .07 * W, by - .14 * H); c.quadraticCurveTo(cx, by - .24 * H, cx + .07 * W, by - .14 * H); c.lineTo(cx + .07 * W, by); c.fill();
+      [-.3, .3].forEach(fx => { c.fillRect(cx + fx * W - .025 * W, by - .17 * H, .05 * W, .08 * H); });
+    }
+  }
+  // Tiered palace roof (pyatthat).
+  function pyatthat(c, cx, by, H, roof, wall) {
+    const W = H * .8;
+    c.fillStyle = wall; c.fillRect(cx - .32 * W, by - .22 * H, .64 * W, .22 * H);
+    let y = by - .22 * H, n = 7;
+    for (let i = 0; i < n; i++) {
+      const tw = W * (1 - i * .12), th = .085 * H;
+      c.fillStyle = roof;
+      c.beginPath(); c.moveTo(cx - tw / 2, y); c.quadraticCurveTo(cx - tw * .3, y - th * .6, cx - tw * .28, y - th); c.lineTo(cx + tw * .28, y - th); c.quadraticCurveTo(cx + tw * .3, y - th * .6, cx + tw / 2, y); c.fill();
+      c.fillStyle = wall; c.fillRect(cx - tw * .22, y - th - .02 * H, tw * .44, .02 * H);
+      y -= th + .02 * H;
+    }
+    c.fillStyle = roof; c.beginPath(); c.moveTo(cx - .04 * W, y); c.lineTo(cx, by - H); c.lineTo(cx + .04 * W, y); c.fill();
+  }
+  function balloon(c, x, y, r, a, b) {
+    c.save(); c.beginPath(); c.moveTo(x - r * .55, y + r * .7);
+    c.bezierCurveTo(x - r * 1.25, y + r * .1, x - r, y - r * 1.1, x, y - r * 1.05);
+    c.bezierCurveTo(x + r, y - r * 1.1, x + r * 1.25, y + r * .1, x + r * .55, y + r * .7);
+    c.closePath(); c.fillStyle = a; c.fill(); c.clip();
+    c.fillStyle = b; for (let i = -2; i <= 2; i += 2) c.fillRect(x + i * r * .3 - r * .15, y - r * 1.2, r * .3, r * 2);
+    c.restore();
+    c.strokeStyle = 'rgba(60,40,30,.6)'; c.lineWidth = Math.max(.6, r * .04);
+    c.beginPath(); c.moveTo(x - r * .5, y + r * .72); c.lineTo(x - r * .18, y + r * 1.05); c.moveTo(x + r * .5, y + r * .72); c.lineTo(x + r * .18, y + r * 1.05); c.stroke();
+    c.fillStyle = '#6D4C41'; c.fillRect(x - r * .2, y + r * 1.03, r * .4, r * .26);
+  }
+  function hills(c, w, baseY, amp, seed, fill, bottom) {
+    const R = rng(seed); c.fillStyle = fill; c.beginPath(); c.moveTo(0, bottom);
+    let x = 0; c.lineTo(0, baseY - R() * amp);
+    while (x < w) { const nx = x + w * (.15 + R() * .2); c.quadraticCurveTo((x + nx) / 2, baseY - amp - R() * amp * .6, nx, baseY - R() * amp); x = nx; }
+    c.lineTo(w, bottom); c.closePath(); c.fill();
+  }
+  function stars(c, w, h, n, seed, a) {
+    const R = rng(seed);
+    for (let i = 0; i < n; i++) circle(c, R() * w, R() * h, (R() * 1.3 + .3) * w / 360, `rgba(255,255,255,${(a || 1) * (.3 + R() * .7)})`);
+  }
+  function birds(c, list, col, u) {
+    c.strokeStyle = col; c.lineWidth = 1.4 * u; c.lineCap = 'round';
+    list.forEach(([x, y, s]) => { c.beginPath(); c.moveTo(x - s, y - s * .4); c.quadraticCurveTo(x - s * .4, y - s * .5, x, y); c.quadraticCurveTo(x + s * .4, y - s * .5, x + s, y - s * .4); c.stroke(); });
+  }
+  function cloud(c, x, y, s, col) {
+    c.fillStyle = col; c.beginPath();
+    [[0, 0, 1], [-.9, .25, .7], [.9, .25, .75], [-.4, .35, .7], [.45, .4, .65]].forEach(([dx, dy, r]) => { c.moveTo(x + dx * s + r * s, y + dy * s); c.arc(x + dx * s, y + dy * s, r * s, 0, 7); });
+    c.fill();
+  }
+  function palm(c, x, by, H, col) {
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = H * .04; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, by); c.quadraticCurveTo(x + H * .08, by - H * .5, x + H * .03, by - H); c.stroke();
+    const tx = x + H * .03, ty = by - H;
+    [-150, -110, -60, -20, 20, 200].forEach(a => {
+      const r = a * Math.PI / 180, ex = tx + Math.cos(r) * H * .38, ey = ty + Math.sin(r) * H * .38 + H * .12;
+      c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo((tx + ex) / 2, Math.min(ty, ey) - H * .12, ex, ey); c.quadraticCurveTo((tx + ex) / 2, Math.min(ty, ey) - H * .02, tx, ty); c.fill();
+    });
+  }
+  function reflect(c, w, h, y, drawFn, alpha) {
+    c.save(); c.beginPath(); c.rect(0, y, w, h - y); c.clip();
+    c.globalAlpha = alpha; c.translate(0, 2 * y); c.scale(1, -1); drawFn(); c.restore();
+  }
+  function ripples(c, w, y0, y1, seed, col, u) {
+    const R = rng(seed); c.strokeStyle = col; c.lineWidth = 1.2 * u;
+    for (let i = 0; i < 40; i++) { const y = y0 + R() * (y1 - y0), x = R() * w, l = (10 + R() * 40) * u; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y); c.stroke(); }
+  }
+
+  const list = [
+    { id: 'yangon', name: 'Shwedagon', my: 'ရွှေတိဂုံ', text: '#FFF4D6', draw(c, w, h) {
+      const u = w / 360;
+      fillRect(c, 0, 0, w, h, vgrad(c, w, 0, h * .75, ['#241645', '#6B2D5C', '#E8635A', '#FFC371']));
+      stars(c, w, h * .3, 40, 7, .6);
+      glow(c, w * .5, h * .5, w * .55, 'rgba(255,214,140,.55)');
+      circle(c, w * .5, h * .5, w * .22, 'rgba(255,226,154,.55)');
+      const scene = () => {
+        hills(c, w, h * .7, h * .04, 3, '#3B2140', h * .78);
+        stupa(c, w * .5, h * .7, h * .42);
+        [[.2, .1], [.32, .13], [.68, .13], [.8, .1], [.09, .07], [.91, .07]].forEach(([fx, fh]) => stupa(c, w * fx, h * .7, h * fh));
+        palm(c, w * .05, h * .78, h * .16, '#1E1230'); palm(c, w * .93, h * .78, h * .13, '#1E1230');
+      };
+      scene();
+      fillRect(c, 0, h * .78, w, h * .22, vgrad(c, w, h * .78, h, ['#5A3360', '#1B1030']));
+      reflect(c, w, h, h * .78, scene, .3);
+      ripples(c, w, h * .8, h, 11, 'rgba(255,220,160,.35)', u);
+      birds(c, [[w * .25, h * .25, 9 * u], [w * .3, h * .22, 6 * u], [w * .74, h * .3, 7 * u]], 'rgba(30,15,40,.8)', u);
+    }},
+    { id: 'bagan', name: 'Bagan', my: 'ပုဂံ', text: '#5A2E1E', draw(c, w, h) {
+      const u = w / 360;
+      fillRect(c, 0, 0, w, h, vgrad(c, w, 0, h * .78, ['#8EC5E8', '#F6C7B6', '#FBD38D']));
+      glow(c, w * .7, h * .66, w * .45, 'rgba(255,240,190,.9)');
+      const R = rng(21);
+      [[.2, .26, 22, '#E53935', '#FFCA28'], [.72, .22, 16, '#FB8C00', '#FFF59D'], [.5, .32, 28, '#D84315', '#FFB300'], [.85, .3, 12, '#C62828', '#FFE082'], [.3, .44, 10, '#EF6C00', '#FFF176'], [.12, .36, 8, '#E64A19', '#FFE0B2']]
+        .forEach(([fx, fy, r, a, b]) => balloon(c, w * fx, h * fy, r * u, a, b));
+      hills(c, w, h * .7, h * .02, 5, 'rgba(160,130,160,.6)', h);
+      for (let i = 0; i < 9; i++) temple(c, w * (i / 8) + R() * 20 * u, h * .705, h * (.04 + R() * .04), 'rgba(140,100,130,.7)');
+      fillRect(c, 0, h * .7, w, h * .03, 'rgba(255,235,210,.5)');
+      for (let i = 0; i < 6; i++) temple(c, w * (.08 + i * .18) + R() * 14 * u, h * .76, h * (.06 + R() * .05), '#9A5B4F');
+      temple(c, w * .32, h * .86, h * .26, '#B5654A', '#6B2E22');
+      fillRect(c, 0, h * .855, w, h * .145, vgrad(c, w, h * .855, h, ['#8D5A3B', '#4E2E1F']));
+      [[.8, .9, 40], [.06, .88, 30], [.62, .95, 34]].forEach(([fx, fy, s]) => {
+        c.fillStyle = '#3E4F2A'; c.fillRect(w * fx - 1.5 * u, h * fy - s * .5 * u, 3 * u, s * .5 * u);
+        cloud(c, w * fx, h * fy - s * .6 * u, s * .35 * u, '#4F6B34');
+      });
+      birds(c, [[w * .6, h * .5, 6 * u], [w * .64, h * .48, 4 * u]], 'rgba(80,50,50,.7)', u);
+    }},
+    { id: 'mandalay', name: 'Mandalay', my: 'မန္တလေး', text: '#FFE7C2', draw(c, w, h) {
+      const u = w / 360;
+      fillRect(c, 0, 0, w, h, vgrad(c, w, 0, h * .72, ['#0D1638', '#2E2F6B', '#9A5A8A', '#F29E6B']));
+      stars(c, w, h * .45, 90, 13);
+      circle(c, w * .8, h * .24, 22 * u, '#FFF3C4'); circle(c, w * .8 + 9 * u, h * .24 - 5 * u, 20 * u, '#2A2B63');
+      const scene = () => {
+        c.fillStyle = '#2A2350'; c.beginPath(); c.moveTo(0, h * .62); c.quadraticCurveTo(w * .25, h * .62, w * .42, h * .5); c.quadraticCurveTo(w * .55, h * .44, w * .7, h * .55); c.quadraticCurveTo(w * .85, h * .62, w, h * .6); c.lineTo(w, h * .7); c.lineTo(0, h * .7); c.fill();
+        glow(c, w * .52, h * .43, 30 * u, 'rgba(255,215,120,.7)');
+        stupa(c, w * .52, h * .455, h * .06);
+        c.fillStyle = '#7A2B2B'; c.fillRect(0, h * .655, w, h * .05);
+        for (let x = 0; x < w; x += 12 * u) c.fillRect(x, h * .645, 7 * u, h * .012);
+        pyatthat(c, w * .5, h * .66, h * .2, '#3B1F1A', '#B23A3A');
+        pyatthat(c, w * .12, h * .66, h * .08, '#3B1F1A', '#B23A3A'); pyatthat(c, w * .88, h * .66, h * .08, '#3B1F1A', '#B23A3A');
+        for (let x = w * .04; x < w; x += w * .08) { glow(c, x, h * .68, 7 * u, 'rgba(255,200,100,.9)'); }
+      };
+      scene();
+      fillRect(c, 0, h * .705, w, h * .295, vgrad(c, w, h * .705, h, ['#3A3A72', '#0D1638']));
+      reflect(c, w, h, h * .705, scene, .35);
+      ripples(c, w, h * .72, h, 17, 'rgba(255,210,150,.3)', u);
+    }},
+    { id: 'inle', name: 'Inle Lake', my: 'အင်းလေး', text: '#14425A', draw(c, w, h) {
+      const u = w / 360;
+      fillRect(c, 0, 0, w, h, vgrad(c, w, 0, h * .6, ['#7CC8F0', '#CDEBF7', '#FFF1D0']));
+      glow(c, w * .3, h * .5, w * .4, 'rgba(255,240,200,.9)'); circle(c, w * .3, h * .5, 26 * u, '#FFF6DC');
+      cloud(c, w * .7, h * .18, 22 * u, 'rgba(255,255,255,.85)'); cloud(c, w * .2, h * .26, 16 * u, 'rgba(255,255,255,.75)');
+      hills(c, w, h * .5, h * .06, 9, '#9DB4C8', h * .6);
+      hills(c, w, h * .56, h * .04, 4, '#6F8BA6', h * .6);
+      const scene = () => {
+        [[.06, .6], [.16, .6]].forEach(([fx, fy]) => {
+          c.fillStyle = '#6B4A35'; for (let i = 0; i < 4; i++) c.fillRect(w * fx + i * 8 * u, h * fy - 4 * u, 2 * u, 14 * u);
+          c.fillStyle = '#8A6448'; c.fillRect(w * fx - 4 * u, h * fy - 22 * u, 34 * u, 18 * u);
+          c.fillStyle = '#4E342E'; c.beginPath(); c.moveTo(w * fx - 8 * u, h * fy - 22 * u); c.lineTo(w * fx + 13 * u, h * fy - 38 * u); c.lineTo(w * fx + 34 * u, h * fy - 22 * u); c.fill();
+        });
+        const bx = w * .6, by = h * .7;
+        c.fillStyle = '#2B2420';
+        c.beginPath(); c.moveTo(bx - 70 * u, by - 4 * u); c.quadraticCurveTo(bx, by + 8 * u, bx + 70 * u, by - 6 * u); c.lineTo(bx + 66 * u, by); c.quadraticCurveTo(bx, by + 10 * u, bx - 66 * u, by); c.fill();
+        c.strokeStyle = '#2B2420'; c.lineWidth = 3 * u; c.lineCap = 'round';
+        const fx = bx + 30 * u, fy = by - 2 * u;
+        c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + 2 * u, fy - 34 * u); c.lineTo(fx - 2 * u, fy - 60 * u); c.stroke();
+        c.beginPath(); c.moveTo(fx + 2 * u, fy - 34 * u); c.lineTo(fx + 16 * u, fy - 26 * u); c.lineTo(fx + 6 * u, fy - 16 * u); c.stroke();
+        c.beginPath(); c.moveTo(fx - 2 * u, fy - 50 * u); c.lineTo(fx - 20 * u, fy - 40 * u); c.stroke();
+        circle(c, fx - 2 * u, fy - 66 * u, 6 * u, '#2B2420');
+        c.lineWidth = 2 * u; c.beginPath(); c.moveTo(fx + 10 * u, fy - 80 * u); c.lineTo(fx + 14 * u, fy + 8 * u); c.stroke();
+        c.lineWidth = 2 * u; c.beginPath(); c.moveTo(fx - 26 * u, fy - 74 * u); c.lineTo(fx - 50 * u, fy); c.lineTo(fx - 10 * u, fy); c.closePath(); c.stroke();
+        c.lineWidth = .8 * u; c.strokeStyle = 'rgba(43,36,32,.7)';
+        for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(fx - 26 * u, fy - 74 * u); c.lineTo(fx - 50 * u + i * 40 / 6 * u, fy); c.stroke(); }
+        for (let i = 1; i < 5; i++) { const t = i / 5; c.beginPath(); c.moveTo(fx - 26 * u - 24 * u * t, fy - 74 * u + 74 * u * t); c.lineTo(fx - 26 * u + 16 * u * t, fy - 74 * u + 74 * u * t); c.stroke(); }
+      };
+      fillRect(c, 0, h * .6, w, h * .4, vgrad(c, w, h * .6, h, ['#9FD3E6', '#3A86A8', '#164E6E']));
+      [[.05, .78, .3], [.55, .86, .4], [.2, .93, .25]].forEach(([fx, fy, fw]) => {
+        c.fillStyle = 'rgba(70,120,60,.75)'; c.beginPath(); c.ellipse(w * fx + w * fw / 2, h * fy, w * fw / 2, 5 * u, 0, 0, 7); c.fill();
+        for (let i = 0; i < 8; i++) circle(c, w * fx + i * w * fw / 8 + 6 * u, h * fy - 3 * u, 4 * u, i % 3 ? '#5E9B4B' : '#F48FB1');
+      });
+      scene();
+      reflect(c, w, h, h * .705, () => { c.save(); c.globalAlpha = 1; scene(); c.restore(); }, .25);
+      ripples(c, w, h * .62, h, 23, 'rgba(255,255,255,.45)', u);
+      birds(c, [[w * .55, h * .3, 7 * u], [w * .6, h * .27, 5 * u], [w * .66, h * .31, 6 * u]], 'rgba(40,60,80,.7)', u);
+    }},
+    { id: 'goldenrock', name: 'Golden Rock', my: 'ကျိုက်ထီးရိုး', text: '#FFF1F6', draw(c, w, h) {
+      const u = w / 360;
+      fillRect(c, 0, 0, w, h, vgrad(c, w, 0, h * .7, ['#3B2A78', '#8E5BB5', '#F2A7C3', '#FFD9C7']));
+      stars(c, w, h * .25, 30, 31, .7);
+      cloud(c, w * .2, h * .2, 20 * u, 'rgba(255,255,255,.3)'); cloud(c, w * .82, h * .28, 16 * u, 'rgba(255,255,255,.3)');
+      c.fillStyle = '#4A3266'; c.beginPath(); c.moveTo(0, h); c.lineTo(0, h * .74); c.quadraticCurveTo(w * .25, h * .67, w * .44, h * .625); c.lineTo(w * .68, h * .615); c.quadraticCurveTo(w * .74, h * .7, w * .82, h); c.closePath(); c.fill();
+      c.fillStyle = '#5E4282'; c.beginPath(); c.moveTo(w * .44, h * .625); c.lineTo(w * .68, h * .615); c.quadraticCurveTo(w * .6, h * .66, w * .4, h * .66); c.closePath(); c.fill();
+      const rx = w * .57, rr = w * .17, ry = h * .617 - rr * .78;
+      glow(c, rx, ry, w * .4, 'rgba(255,215,120,.6)');
+      c.save(); c.translate(rx, ry); c.rotate(-.2);
+      const g = c.createRadialGradient(-rr * .3, -rr * .4, rr * .1, 0, 0, rr * 1.1);
+      g.addColorStop(0, '#FFF0A8'); g.addColorStop(.5, '#F2B829'); g.addColorStop(1, '#9A6410');
+      c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, rr, rr * .82, 0, 0, 7); c.fill(); c.restore();
+      stupa(c, rx - 4 * u, ry - rr * .72, h * .09);
+      for (let i = 0; i < 5; i++) cloud(c, w * (i * .25), h * (.84 + (i % 2) * .03), 44 * u, i % 2 ? 'rgba(255,230,240,.9)' : 'rgba(255,245,250,.95)');
+      fillRect(c, 0, h * .88, w, h * .12, 'rgba(255,240,246,.95)');
+    }},
+    { id: 'sule', name: 'Yangon Night', my: 'ရန်ကုန်', text: '#FFE9B0', draw(c, w, h) {
+      const u = w / 360;
+      fillRect(c, 0, 0, w, h, vgrad(c, w, 0, h, ['#070B22', '#17204F', '#3A2A63', '#151633']));
+      stars(c, w, h * .5, 120, 41);
+      const R = rng(44);
+      let x = 0;
+      while (x < w) {
+        const bw = (24 + R() * 40) * u, bh = h * (.12 + R() * .22), top = h * .74 - bh;
+        fillRect(c, x, top, bw - 2 * u, bh, R() < .5 ? '#1F2552' : '#262C5E');
+        for (let wy = top + 8 * u; wy < h * .72; wy += 9 * u) for (let wx = x + 4 * u; wx < x + bw - 8 * u; wx += 8 * u)
+          if (R() < .45) fillRect(c, wx, wy, 4 * u, 5 * u, R() < .7 ? 'rgba(255,214,120,.9)' : 'rgba(170,220,255,.8)');
+        x += bw;
+      }
+      glow(c, w * .5, h * .62, w * .4, 'rgba(255,200,90,.55)');
+      stupa(c, w * .5, h * .76, h * .3);
+      fillRect(c, 0, h * .755, w, h * .245, vgrad(c, w, h * .755, h, ['#232448', '#0A0C20']));
+      c.lineCap = 'round';
+      for (let i = 0; i < 14; i++) {
+        const y = h * (.8 + i * .013), red = i % 2;
+        c.strokeStyle = red ? `rgba(255,80,80,${.5 + R() * .4})` : `rgba(255,240,200,${.5 + R() * .4})`;
+        c.lineWidth = (1 + R() * 1.6) * u;
+        c.beginPath(); c.moveTo(-10, y + 20 * u); c.bezierCurveTo(w * .3, y - 16 * u, w * .7, y - 16 * u, w + 10, y + 20 * u); c.stroke();
+      }
+    }},
+  ];
+  return { list, stupa, rng };
+})();
+
+// Thingyan scene + Myanmar emoji, drawn procedurally.
+const TG = (() => {
+  const R = s => { let x = s >>> 0 || 1; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; };
+  function circ(c, x, y, r, f) { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  function drop(c, x, y, r, f) { c.fillStyle = f; c.beginPath(); c.moveTo(x, y - r * 1.6); c.quadraticCurveTo(x + r, y - r * .2, x + r * .8, y + r * .4); c.arc(x, y + r * .3, r * .8, 0, Math.PI); c.quadraticCurveTo(x - r, y - r * .2, x, y - r * 1.6); c.fill(); }
+  function padaukCluster(c, x, y, r, seed) {
+    const rnd = R(seed);
+    for (let i = 0; i < 5; i++) { c.save(); c.translate(x + (rnd() - .5) * r * 1.6, y + (rnd() - .5) * r); c.rotate(rnd() * 6); c.fillStyle = i % 2 ? '#7CB342' : '#558B2F'; c.beginPath(); c.ellipse(r * .6, 0, r * .55, r * .22, 0, 0, 7); c.fill(); c.restore(); }
+    for (let i = 0; i < 22; i++) {
+      const a = rnd() * 6.28, d = rnd() * r, fx = x + Math.cos(a) * d, fy = y + Math.sin(a) * d * .8, fr = r * (.12 + rnd() * .08);
+      c.fillStyle = rnd() < .5 ? '#FFC400' : '#FFD740';
+      for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(fx + Math.cos(k * 1.256) * fr * .6, fy + Math.sin(k * 1.256) * fr * .6, fr * .55, 0, 7); c.fill(); }
+      circ(c, fx, fy, fr * .3, '#FF8F00');
+    }
+  }
+  function branch(c, x0, y0, x1, y1, w) { c.strokeStyle = '#6D4C41'; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + w * 3, x1, y1); c.stroke(); }
+  function stream(c, x0, y0, cx, cy, x1, y1, w) {
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = w; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(cx, cy, x1, y1); c.stroke();
+    c.strokeStyle = 'rgba(129,212,250,.9)'; c.lineWidth = w * .45;
+    c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(cx, cy, x1, y1); c.stroke();
+  }
+  function splash(c, x, y, r, seed) {
+    const rnd = R(seed);
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    c.beginPath(); c.ellipse(x, y, r * 1.2, r * .3, 0, 0, 7); c.fill();
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI + (i + .5) / 9 * Math.PI, l = r * (.6 + rnd() * .7);
+      c.strokeStyle = i % 2 ? 'rgba(255,255,255,.9)' : 'rgba(129,212,250,.95)'; c.lineWidth = r * .14; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x + Math.cos(a) * r * .3, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke();
+      circ(c, x + Math.cos(a) * (l + r * .2), y + Math.sin(a) * (l + r * .2), r * .07, '#E1F5FE');
+    }
+  }
+  function mandat(c, cx, by, W, H) {
+    c.fillStyle = '#C62828'; c.fillRect(cx - W / 2, by - H * .32, W, H * .32);
+    c.fillStyle = '#FFD54F'; c.fillRect(cx - W / 2, by - H * .35, W, H * .04);
+    c.fillStyle = '#8E1B1B'; for (let i = 0; i < 5; i++) c.fillRect(cx - W / 2 + i * W / 4 - W * .015, by - H * .32, W * .03, H * .32);
+    let y = by - H * .35;
+    for (let i = 0; i < 5; i++) {
+      const tw = W * (1.1 - i * .2), th = H * .1;
+      c.fillStyle = i % 2 ? '#FFB300' : '#E53935';
+      c.beginPath(); c.moveTo(cx - tw / 2, y); c.quadraticCurveTo(cx - tw * .32, y - th * .7, cx - tw * .28, y - th); c.lineTo(cx + tw * .28, y - th); c.quadraticCurveTo(cx + tw * .32, y - th * .7, cx + tw / 2, y); c.fill();
+      y -= th + H * .02;
+    }
+    c.fillStyle = '#FFB300'; c.beginPath(); c.moveTo(cx - W * .03, y); c.lineTo(cx, by - H); c.lineTo(cx + W * .03, y); c.fill();
+    c.strokeStyle = '#2E7D32'; c.lineWidth = W * .01;
+    for (let g = 0; g < 2; g++) { const gy = by - H * (.28 - g * .1); c.beginPath(); c.moveTo(cx - W / 2, gy); c.quadraticCurveTo(cx - W / 4, gy + H * .06, cx, gy); c.quadraticCurveTo(cx + W / 4, gy + H * .06, cx + W / 2, gy); c.stroke();
+      for (let k = 0; k <= 8; k++) { const t = k / 8, px = cx - W / 2 + W * t, py = gy + Math.sin(t * Math.PI * 2) ** 2 * H * .045; circ(c, px, py, W * .018, '#FFC400'); } }
+  }
+  function bowl(c, x, y, r) {
+    const g = c.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, '#9E9E9E'); g.addColorStop(.45, '#F5F5F5'); g.addColorStop(1, '#8D8D8D');
+    c.fillStyle = g; c.beginPath(); c.moveTo(x - r, y); c.quadraticCurveTo(x - r, y + r * .9, x, y + r * .9); c.quadraticCurveTo(x + r, y + r * .9, x + r, y); c.closePath(); c.fill();
+    c.fillStyle = '#4FC3F7'; c.beginPath(); c.ellipse(x, y, r, r * .22, 0, 0, 7); c.fill();
+    c.fillStyle = '#BDBDBD'; c.fillRect(x - r * .35, y + r * .85, r * .7, r * .15);
+  }
+  function scene(c, w, h) {
+    const u = w / 360;
+    let g = c.createLinearGradient(0, 0, 0, h * .75); g.addColorStop(0, '#29B6F6'); g.addColorStop(.55, '#B3E5FC'); g.addColorStop(1, '#FFF8E1');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const sg = c.createRadialGradient(w * .78, h * .22, 0, w * .78, h * .22, w * .45); sg.addColorStop(0, 'rgba(255,248,200,.95)'); sg.addColorStop(1, 'rgba(255,248,200,0)');
+    c.fillStyle = sg; c.beginPath(); c.arc(w * .78, h * .22, w * .45, 0, 7); c.fill();
+    circ(c, w * .78, h * .22, 30 * u, '#FFF59D');
+    c.fillStyle = 'rgba(255,255,255,.8)'; [[.2, .3, 18], [.55, .36, 13]].forEach(([fx, fy, s]) => { c.beginPath(); [[0, 0, 1], [-.9, .25, .7], [.9, .25, .75]].forEach(([dx, dy, r]) => { c.moveTo(w * fx + dx * s * u + r * s * u, h * fy + dy * s * u); c.arc(w * fx + dx * s * u, h * fy + dy * s * u, r * s * u, 0, 7); }); c.fill(); });
+    c.fillStyle = '#80CBC4'; c.beginPath(); c.moveTo(0, h * .66); c.quadraticCurveTo(w * .3, h * .6, w * .6, h * .65); c.quadraticCurveTo(w * .85, h * .69, w, h * .63); c.lineTo(w, h * .8); c.lineTo(0, h * .8); c.fill();
+    mandat(c, w * .5, h * .74, w * .62, h * .3);
+    g = c.createLinearGradient(0, h * .74, 0, h); g.addColorStop(0, '#4FC3F7'); g.addColorStop(1, '#0277BD');
+    c.fillStyle = g; c.fillRect(0, h * .74, w, h * .26);
+    const rr = R(9); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.4 * u;
+    for (let i = 0; i < 40; i++) { const y = h * (.76 + rr() * .24), x = rr() * w; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (10 + rr() * 30) * u, y); c.stroke(); }
+    stream(c, -10 * u, h * .62, w * .3, h * .38, w * .55, h * .8, 9 * u);
+    stream(c, w + 10 * u, h * .58, w * .7, h * .36, w * .42, h * .82, 9 * u);
+    splash(c, w * .48, h * .82, 40 * u, 3);
+    bowl(c, w * .2, h * .88, 30 * u); padaukCluster(c, w * .22, h * .855, 14 * u, 77);
+    branch(c, -5 * u, h * .05, w * .45, h * .14, 6 * u); branch(c, w + 5 * u, h * .44, w * .7, h * .5, 5 * u);
+    [[.08, .07, 30, 1], [.25, .1, 34, 2], [.42, .14, 26, 3], [.95, .45, 30, 4], [.78, .5, 26, 5]].forEach(([fx, fy, r, s]) => padaukCluster(c, w * fx, h * fy, r * u, s));
+    const rd = R(31);
+    for (let i = 0; i < 40; i++) drop(c, rd() * w, rd() * h * .95, (2 + rd() * 3.5) * u, `rgba(${rd() < .5 ? '255,255,255' : '179,229,252'},${.6 + rd() * .4})`);
+    for (let i = 0; i < 18; i++) { const x = rd() * w, y = h * (.2 + rd() * .7), fr = (3 + rd() * 3) * u; c.fillStyle = '#FFC400'; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(x + Math.cos(k * 1.256) * fr * .6, y + Math.sin(k * 1.256) * fr * .6, fr * .55, 0, 7); c.fill(); } }
+  }
+
+  // ---- Myanmar emoji (s = size of square) ----
+  function face(c, s, base) {
+    const g = c.createRadialGradient(s * .4, s * .35, s * .05, s * .5, s * .5, s * .48);
+    g.addColorStop(0, '#FFE57F'); g.addColorStop(1, base || '#FFC107');
+    c.fillStyle = g; c.beginPath(); c.arc(s / 2, s / 2, s * .44, 0, 7); c.fill();
+  }
+  function thanaka(c, s) {
+    [[.27, .6], [.73, .6]].forEach(([fx, fy]) => {
+      c.fillStyle = 'rgba(245,230,190,.95)'; c.beginPath(); c.ellipse(s * fx, s * fy, s * .12, s * .09, 0, 0, 7); c.fill();
+      c.strokeStyle = 'rgba(205,180,130,.9)'; c.lineWidth = s * .012;
+      c.beginPath(); c.moveTo(s * fx, s * (fy - .07)); c.lineTo(s * fx, s * (fy + .07)); c.stroke();
+      for (let k = -1; k <= 1; k += 2) { c.beginPath(); c.moveTo(s * fx, s * fy); c.lineTo(s * (fx + k * .06), s * (fy - .04)); c.stroke(); }
+    });
+  }
+  function eyesArc(c, s) { c.strokeStyle = '#5D4037'; c.lineWidth = s * .04; c.lineCap = 'round'; [[.35], [.65]].forEach(([fx]) => { c.beginPath(); c.arc(s * fx, s * .43, s * .06, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }); }
+  function smile(c, s, open) {
+    if (open) { c.fillStyle = '#6D2E1E'; c.beginPath(); c.moveTo(s * .34, s * .63); c.quadraticCurveTo(s * .5, s * .86, s * .66, s * .63); c.closePath(); c.fill(); c.fillStyle = '#FF7A85'; c.beginPath(); c.ellipse(s * .5, s * .75, s * .07, s * .04, 0, 0, 7); c.fill(); }
+    else { c.strokeStyle = '#5D4037'; c.lineWidth = s * .04; c.lineCap = 'round'; c.beginPath(); c.arc(s * .5, s * .58, s * .14, Math.PI * .15, Math.PI * .85); c.stroke(); }
+  }
+  function heartAt(c, x, y, r, f) { c.fillStyle = f; c.beginPath(); c.moveTo(x, y + r * .85); c.bezierCurveTo(x - r * 1.3, y - r * .1, x - r * .6, y - r * 1.1, x, y - r * .4); c.bezierCurveTo(x + r * .6, y - r * 1.1, x + r * 1.3, y - r * .1, x, y + r * .85); c.fill(); }
+  const emoji = {
+    thanaka_smile(c, s) { face(c, s); thanaka(c, s); eyesArc(c, s); smile(c, s, false); },
+    thanaka_laugh(c, s) { face(c, s); thanaka(c, s); eyesArc(c, s); smile(c, s, true); drop(c, s * .2, s * .42, s * .05, '#4FC3F7'); drop(c, s * .8, s * .42, s * .05, '#4FC3F7'); },
+    thanaka_love(c, s) { face(c, s); thanaka(c, s); heartAt(c, s * .35, s * .42, s * .08, '#E53935'); heartAt(c, s * .65, s * .42, s * .08, '#E53935'); smile(c, s, true); },
+    thanaka_wink(c, s) { face(c, s); thanaka(c, s); c.fillStyle = '#5D4037'; c.beginPath(); c.arc(s * .35, s * .42, s * .045, 0, 7); c.fill(); c.strokeStyle = '#5D4037'; c.lineWidth = s * .04; c.lineCap = 'round'; c.beginPath(); c.moveTo(s * .58, s * .42); c.lineTo(s * .72, s * .42); c.stroke(); smile(c, s, false); c.fillStyle = '#FF6F91'; c.beginPath(); c.ellipse(s * .56, s * .7, s * .05, s * .06, 0, 0, 7); c.fill(); },
+    wet_face(c, s) { face(c, s, '#FFB300'); c.fillStyle = 'rgba(79,195,247,.55)'; c.beginPath(); c.arc(s / 2, s * .2, s * .3, Math.PI * .05, Math.PI * .95, true); c.fill(); thanaka(c, s); c.fillStyle = '#5D4037'; [[.35], [.65]].forEach(([fx]) => { c.beginPath(); c.arc(s * fx, s * .44, s * .05, 0, 7); c.fill(); }); c.fillStyle = '#6D2E1E'; c.beginPath(); c.ellipse(s * .5, s * .7, s * .07, s * .08, 0, 0, 7); c.fill(); [[.15, .2], [.85, .25], [.5, .06], [.25, .05], [.78, .08]].forEach(([fx, fy]) => drop(c, s * fx, s * fy, s * .05, '#29B6F6')); },
+    padauk(c, s) { padaukCluster(c, s / 2, s / 2, s * .32, 5); },
+    silver_bowl(c, s) { bowl(c, s / 2, s * .48, s * .36); padaukCluster(c, s * .55, s * .42, s * .15, 8); drop(c, s * .2, s * .25, s * .05, '#29B6F6'); drop(c, s * .82, s * .3, s * .04, '#29B6F6'); },
+    water_gun(c, s) {
+      c.fillStyle = '#FF7043'; c.beginPath(); c.roundRect(s * .1, s * .38, s * .6, s * .2, s * .06); c.fill();
+      c.fillStyle = '#29B6F6'; c.beginPath(); c.roundRect(s * .22, s * .25, s * .3, s * .16, s * .06); c.fill();
+      c.fillStyle = '#FFCA28'; c.beginPath(); c.roundRect(s * .5, s * .55, s * .14, s * .28, s * .04); c.fill(); c.fillRect(s * .66, s * .44, s * .14, s * .08);
+      for (let i = 0; i < 4; i++) drop(c, s * (.12 - i * 0) , s * (.47), s * .04, '#4FC3F7');
+      c.strokeStyle = '#4FC3F7'; c.lineWidth = s * .05; c.lineCap = 'round'; c.beginPath(); c.moveTo(s * .08, s * .47); c.quadraticCurveTo(s * -.02, s * .4, s * .02, s * .3); c.stroke();
+    },
+    splash(c, s) { splash(c, s / 2, s * .7, s * .4, 12); drop(c, s * .5, s * .15, s * .06, '#29B6F6'); },
+    pagoda(c, s) {
+      const g = c.createLinearGradient(s * .3, 0, s * .7, 0); g.addColorStop(0, '#9C6B12'); g.addColorStop(.4, '#FFD966'); g.addColorStop(1, '#A8741A');
+      c.fillStyle = g; c.fillRect(s * .25, s * .8, s * .5, s * .08); c.fillRect(s * .3, s * .74, s * .4, s * .07);
+      c.beginPath(); c.moveTo(s * .32, s * .74); c.bezierCurveTo(s * .32, s * .58, s * .42, s * .5, s * .45, s * .47); c.lineTo(s * .55, s * .47); c.bezierCurveTo(s * .58, s * .5, s * .68, s * .58, s * .68, s * .74); c.fill();
+      c.beginPath(); c.moveTo(s * .45, s * .47); c.quadraticCurveTo(s * .47, s * .3, s * .5, s * .1); c.quadraticCurveTo(s * .53, s * .3, s * .55, s * .47); c.fill();
+    },
+    mohinga(c, s) {
+      c.fillStyle = '#FFFFFF'; c.beginPath(); c.moveTo(s * .1, s * .5); c.quadraticCurveTo(s * .12, s * .88, s * .5, s * .88); c.quadraticCurveTo(s * .88, s * .88, s * .9, s * .5); c.closePath(); c.fill();
+      c.strokeStyle = '#4FC3F7'; c.lineWidth = s * .03; c.beginPath(); c.moveTo(s * .14, s * .64); c.quadraticCurveTo(s * .5, s * .74, s * .86, s * .64); c.stroke();
+      c.fillStyle = '#D9A441'; c.beginPath(); c.ellipse(s * .5, s * .5, s * .4, s * .1, 0, 0, 7); c.fill();
+      c.strokeStyle = '#FFF3D6'; c.lineWidth = s * .015; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(s * (.3 + i * .08), s * .5, s * .05, 0, Math.PI); c.stroke(); }
+      circ(c, s * .62, s * .47, s * .07, '#FFFDE7'); circ(c, s * .62, s * .47, s * .035, '#FFB300');
+      c.fillStyle = '#43A047'; [[.36, .46], [.42, .52], [.7, .53]].forEach(([fx, fy]) => { c.beginPath(); c.ellipse(s * fx, s * fy, s * .03, s * .015, .5, 0, 7); c.fill(); });
+      c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = s * .025; [.38, .5, .62].forEach(fx => { c.beginPath(); c.moveTo(s * fx, s * .36); c.quadraticCurveTo(s * (fx - .04), s * .27, s * fx, s * .18); c.stroke(); });
+    },
+    water_heart(c, s) {
+      const g = c.createLinearGradient(0, s * .2, 0, s * .9); g.addColorStop(0, '#81D4FA'); g.addColorStop(1, '#0288D1');
+      c.fillStyle = g; c.beginPath(); const x = s / 2, y = s * .55, r = s * .4; c.moveTo(x, y + r * .85); c.bezierCurveTo(x - r * 1.3, y - r * .1, x - r * .6, y - r * 1.1, x, y - r * .4); c.bezierCurveTo(x + r * .6, y - r * 1.1, x + r * 1.3, y - r * .1, x, y + r * .85); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(s * .35, s * .42, s * .06, s * .1, -.5, 0, 7); c.fill();
+      padaukCluster(c, s * .72, s * .3, s * .1, 4);
+    },
+    new_year(c, s) {
+      c.fillStyle = '#E53935'; c.beginPath(); c.roundRect(s * .04, s * .26, s * .92, s * .48, s * .12); c.fill();
+      c.strokeStyle = '#FFD54F'; c.lineWidth = s * .025; c.beginPath(); c.roundRect(s * .08, s * .3, s * .84, s * .4, s * .09); c.stroke();
+      c.fillStyle = '#FFF8E1'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `bold ${s * .13}px sans-serif`; c.fillText('မင်္ဂလာ', s / 2, s * .42); c.fillText('နှစ်သစ်', s / 2, s * .58);
+      padaukCluster(c, s * .12, s * .26, s * .1, 2); padaukCluster(c, s * .88, s * .74, s * .1, 6);
+    },
+  };
+  return { scene, emoji, padaukCluster, drop, splash, bowl };
+})();
+
+// Myanmar festival scenes, emoji and card particles (requires scenes.js for Scenes.stupa).
+const FV = (() => {
+  const R = s => { let x = s >>> 0 || 1; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; };
+  const circ = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+  const vg = (c, y0, y1, cols) => { const g = c.createLinearGradient(0, y0, 0, y1); cols.forEach((k, i) => g.addColorStop(i / (cols.length - 1), k)); return g; };
+  function glow(c, x, y, r, rgb, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  function stars(c, w, h, n, seed) { const r = R(seed); for (let i = 0; i < n; i++) circ(c, r() * w, r() * h, (r() * 1.2 + .3) * w / 360, `rgba(255,255,255,${.3 + r() * .7})`); }
+  function moon(c, x, y, r) { glow(c, x, y, r * 3, '255,240,200', .5); circ(c, x, y, r, '#FFF6D8'); c.fillStyle = 'rgba(220,200,150,.35)'; [[-.3, -.2, .18], [.25, .15, .14], [-.05, .35, .1]].forEach(([dx, dy, rr]) => { c.beginPath(); c.arc(x + dx * r, y + dy * r, rr * r, 0, 7); c.fill(); }); }
+
+  // --- props ---
+  function oilLamp(c, x, y, s) { // ဆီမီး: clay dish with flame
+    glow(c, x, y - s * .9, s * 2.2, '255,190,80', .55);
+    c.fillStyle = '#8D4A26'; c.beginPath(); c.ellipse(x, y, s, s * .38, 0, 0, Math.PI); c.fill();
+    c.fillStyle = '#B5652F'; c.beginPath(); c.ellipse(x, y, s, s * .22, 0, 0, 7); c.fill();
+    c.fillStyle = '#FFD54F'; c.beginPath(); c.moveTo(x, y - s * 1.3); c.quadraticCurveTo(x + s * .35, y - s * .5, x, y - s * .1); c.quadraticCurveTo(x - s * .35, y - s * .5, x, y - s * 1.3); c.fill();
+    c.fillStyle = '#FFF8E1'; c.beginPath(); c.ellipse(x, y - s * .45, s * .1, s * .25, 0, 0, 7); c.fill();
+  }
+  function lantern(c, x, y, s, col) { // hanging paper lantern
+    c.strokeStyle = 'rgba(60,40,20,.7)'; c.lineWidth = s * .05; c.beginPath(); c.moveTo(x, y - s * 1.6); c.lineTo(x, y - s * .8); c.stroke();
+    glow(c, x, y, s * 2, '255,170,60', .5);
+    c.fillStyle = col; c.beginPath(); c.ellipse(x, y, s * .75, s * .9, 0, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(120,30,0,.35)'; c.lineWidth = s * .05; for (let i = -1; i <= 1; i++) { c.beginPath(); c.ellipse(x, y, s * .75 * Math.abs(i * .55 + (i ? 0 : .01)), s * .9, 0, 0, 7); c.stroke(); }
+    c.fillStyle = '#5D2E0B'; c.fillRect(x - s * .35, y - s * .98, s * .7, s * .16); c.fillRect(x - s * .35, y + s * .82, s * .7, s * .16);
+    c.strokeStyle = '#FFC400'; c.lineWidth = s * .06; c.beginPath(); c.moveTo(x, y + s); c.lineTo(x, y + s * 1.5); c.stroke();
+  }
+  function starLantern(c, x, y, s, col) { // ကြယ်မီးအိမ်
+    glow(c, x, y, s * 2.2, '255,200,90', .5);
+    c.fillStyle = col; c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .45 : s, a = Math.PI * i / 5 - Math.PI / 2; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,250,220,.75)'; c.beginPath(); c.arc(x, y, s * .3, 0, 7); c.fill();
+  }
+  function fireBalloon(c, x, y, s, col, col2) { // မီးပုံးပျံ: tall paper balloon with burner glow
+    glow(c, x, y + s * .2, s * 2.2, '255,160,60', .55);
+    c.fillStyle = col; c.beginPath(); c.moveTo(x - s * .4, y + s * 1.1); c.bezierCurveTo(x - s * .9, y + s * .3, x - s * .85, y - s * 1.2, x, y - s * 1.25); c.bezierCurveTo(x + s * .85, y - s * 1.2, x + s * .9, y + s * .3, x + s * .4, y + s * 1.1); c.closePath(); c.fill();
+    c.save(); c.clip(); c.fillStyle = col2; for (let i = 0; i < 4; i++) c.fillRect(x - s, y - s * .9 + i * s * .55, s * 2, s * .14); c.restore();
+    c.fillStyle = 'rgba(255,240,180,.55)'; c.beginPath(); c.ellipse(x - s * .25, y - s * .4, s * .15, s * .5, -.2, 0, 7); c.fill();
+    circ(c, x, y + s * 1.2, s * .18, '#FFF3B0'); glow(c, x, y + s * 1.2, s * .5, '255,220,120', .9);
+  }
+  function bodhiLeaf(c, x, y, s, rot, col) {
+    c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = col;
+    c.beginPath(); c.moveTo(0, s * .9); c.bezierCurveTo(-s * 1.1, s * .2, -s * .7, -s * .9, 0, -s * .6); c.bezierCurveTo(s * .7, -s * .9, s * 1.1, s * .2, 0, s * .9); c.quadraticCurveTo(s * .05, s * 1.4, s * .1, s * 1.9); c.quadraticCurveTo(-s * .05, s * 1.3, 0, s * .9); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = s * .06; c.beginPath(); c.moveTo(0, s * .85); c.lineTo(0, -s * .5); c.stroke(); c.restore();
+  }
+  function waterPot(c, x, y, s) { // clay water pot (ရေအိုး)
+    c.fillStyle = '#A0522D'; c.beginPath(); c.ellipse(x, y, s, s * .85, 0, 0, 7); c.fill();
+    c.fillStyle = '#8B4513'; c.fillRect(x - s * .45, y - s * 1.05, s * .9, s * .3);
+    c.fillStyle = '#C46A3A'; c.beginPath(); c.ellipse(x, y - s * 1.05, s * .5, s * .12, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,220,180,.35)'; c.beginPath(); c.ellipse(x - s * .4, y - s * .2, s * .15, s * .45, .3, 0, 7); c.fill();
+    c.strokeStyle = '#FFD54F'; c.lineWidth = s * .06; c.beginPath(); c.ellipse(x, y - s * .1, s * .92, s * .2, 0, 0, Math.PI); c.stroke();
+  }
+  function wasoFlower(c, x, y, s, seed) { // small white-yellow Waso flowers on a sprig
+    const r = R(seed); c.strokeStyle = '#4E7D2E'; c.lineWidth = s * .08; c.beginPath(); c.moveTo(x, y + s * 1.2); c.quadraticCurveTo(x + s * .2, y, x, y - s * .6); c.stroke();
+    for (let i = 0; i < 14; i++) { const fx = x + (r() - .5) * s * 1.4, fy = y - s * .5 + (r() - .5) * s * 1.1, fr = s * (.12 + r() * .06);
+      c.fillStyle = r() < .6 ? '#FFFDF2' : '#FFE27A'; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(fx + Math.cos(k * 1.256) * fr * .6, fy + Math.sin(k * 1.256) * fr * .6, fr * .5, 0, 7); c.fill(); } circ(c, fx, fy, fr * .25, '#F2A900'); }
+  }
+  function robeTray(c, x, y, s) { // folded saffron robe on a tray (ဝါဆိုသင်္ကန်း)
+    c.fillStyle = '#B8860B'; c.beginPath(); c.ellipse(x, y + s * .3, s * 1.2, s * .25, 0, 0, 7); c.fill();
+    c.fillStyle = '#8B6508'; c.fillRect(x - s * .25, y + s * .3, s * .5, s * .5); c.beginPath(); c.ellipse(x, y + s * .8, s * .6, s * .12, 0, 0, 7); c.fill();
+    const cols = ['#E8892B', '#D9731F', '#F09A3E'];
+    for (let i = 0; i < 3; i++) { c.fillStyle = cols[i]; c.beginPath(); c.roundRect(x - s * .85 + i * s * .05, y - s * (.05 + i * .28), s * 1.7 - i * s * .1, s * .3, s * .08); c.fill(); }
+    c.fillStyle = '#FFD54F'; c.fillRect(x - s * .08, y - s * .7, s * .16, s * .95);
+  }
+  function htamaneWok(c, x, y, s) { // big wok of sticky rice with two paddles
+    glow(c, x, y + s * .5, s * 1.6, '255,120,30', .6);
+    for (let i = -2; i <= 2; i++) { c.fillStyle = i % 2 ? '#FF7A1A' : '#FFC14D'; c.beginPath(); c.moveTo(x + i * s * .3 - s * .15, y + s * .7); c.quadraticCurveTo(x + i * s * .3, y + s * .2, x + i * s * .3 + s * .15, y + s * .7); c.fill(); }
+    c.fillStyle = '#3B3B3B'; c.beginPath(); c.moveTo(x - s * 1.2, y); c.quadraticCurveTo(x, y + s * .9, x + s * 1.2, y); c.closePath(); c.fill();
+    c.fillStyle = '#C9A15A'; c.beginPath(); c.ellipse(x, y, s * 1.15, s * .25, 0, 0, 7); c.fill();
+    const r = R(3); for (let i = 0; i < 26; i++) circ(c, x + (r() - .5) * s * 2, y + (r() - .5) * s * .35, s * .03, r() < .5 ? '#FFF8E1' : '#5D4037');
+    c.strokeStyle = '#7B4A1E'; c.lineWidth = s * .14; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x - s * .3, y + s * .05); c.lineTo(x - s * .9, y - s * 1.3); c.stroke();
+    c.beginPath(); c.moveTo(x + s * .3, y + s * .05); c.lineTo(x + s * .9, y - s * 1.3); c.stroke();
+    c.fillStyle = '#7B4A1E'; c.beginPath(); c.ellipse(x - s * .25, y, s * .14, s * .2, .5, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + s * .25, y, s * .14, s * .2, -.5, 0, 7); c.fill();
+  }
+  function pagodaLit(c, x, by, h) { // pagoda outlined with light bulbs
+    Scenes.stupa(c, x, by, h, '#3A2A6E');
+    c.fillStyle = '#FFE08A'; const W = h * .62;
+    for (let i = 0; i <= 16; i++) { const t = i / 16; circ(c, x - W * .33 + W * .66 * t, by - h * .17, h * .008, '#FFE08A'); }
+    for (let i = 0; i <= 18; i++) { const t = i / 18; const yy = by - h * .17 - t * h * .73, ww = W * .33 * (1 - t) ** 1.4; circ(c, x - ww, yy, h * .008, '#FFE08A'); circ(c, x + ww, yy, h * .008, '#FFE08A'); }
+    glow(c, x, by - h * .45, h * .5, '255,210,120', .3);
+  }
+  function bodhiTree(c, x, by, h) {
+    c.fillStyle = '#5D4037'; c.beginPath(); c.moveTo(x - h * .08, by); c.quadraticCurveTo(x - h * .04, by - h * .3, x - h * .03, by - h * .45); c.lineTo(x + h * .03, by - h * .45); c.quadraticCurveTo(x + h * .04, by - h * .3, x + h * .08, by); c.fill();
+    const r = R(14); for (let i = 0; i < 120; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * h * .38; bodhiLeaf(c, x + Math.cos(a) * d * 1.2, by - h * .62 + Math.sin(a) * d * .7, h * .035, r() * 6.28, r() < .5 ? '#2E7D32' : (r() < .5 ? '#43A047' : '#66BB6A')); }
+  }
+
+  // --- scenes ---
+  const scenes = {
+    thadingyut(c, w, h) { const u = w / 360;
+      c.fillStyle = vg(c, 0, h, ['#0B0D2E', '#2A1B5C', '#5B2A6E', '#1A1033']); c.fillRect(0, 0, w, h); stars(c, w, h * .5, 90, 3); moon(c, w * .78, h * .14, 24 * u);
+      c.strokeStyle = 'rgba(255,220,150,.6)'; c.lineWidth = 1.2 * u; [[.2, .07], [.28, .1]].forEach(([y0, sag]) => { c.beginPath(); c.moveTo(0, h * y0); c.quadraticCurveTo(w / 2, h * (y0 + sag), w, h * y0); c.stroke(); });
+      const cols = ['#E53935', '#FFB300', '#EC407A', '#FB8C00', '#8E24AA', '#43A047'];
+      for (let i = 0; i < 7; i++) { const t = (i + .5) / 7, yy = h * (.2 + .07 * 4 * t * (1 - t) * 1) + 16 * u; i % 2 ? starLantern(c, w * t, yy + 10 * u, 13 * u, cols[i % 6]) : lantern(c, w * t, yy + 14 * u, 12 * u, cols[i % 6]); }
+      pagodaLit(c, w * .5, h * .7, h * .36);
+      c.fillStyle = '#140D2A'; for (let i = 0; i < 6; i++) { const bx = i * w / 5 - 20 * u, bw = 70 * u, bh = h * (.08 + (i % 3) * .02); c.fillRect(bx, h * .74 - bh, bw, bh); c.beginPath(); c.moveTo(bx - 6 * u, h * .74 - bh); c.lineTo(bx + bw / 2, h * .74 - bh - 26 * u); c.lineTo(bx + bw + 6 * u, h * .74 - bh); c.fill();
+        for (let k = 0; k < 4; k++) c.fillStyle = 'rgba(255,200,100,.9)', c.fillRect(bx + 10 * u + k * 15 * u, h * .74 - bh + 12 * u, 6 * u, 8 * u); c.fillStyle = '#140D2A'; }
+      c.fillStyle = vg(c, h * .74, h, ['#2B1A44', '#120A24']); c.fillRect(0, h * .74, w, h * .26);
+      for (let row = 0; row < 4; row++) for (let i = 0; i < 9; i++) oilLamp(c, w * (i + .5 + (row % 2) * .5) / 9, h * (.79 + row * .055), (7 + row * 1.6) * u);
+    },
+    tazaungdaing(c, w, h) { const u = w / 360;
+      c.fillStyle = vg(c, 0, h, ['#060A24', '#141A4A', '#3B2160', '#6E2C4F']); c.fillRect(0, 0, w, h); stars(c, w, h * .6, 110, 9); moon(c, w * .2, h * .12, 22 * u);
+      const r = R(6), cols = [['#E53935', '#FFCA28'], ['#FB8C00', '#FFF59D'], ['#D81B60', '#FFD54F'], ['#FFB300', '#E65100'], ['#C62828', '#FFE082']];
+      for (let i = 0; i < 9; i++) { const s = (6 + r() * 16) * u, cc = cols[i % 5]; fireBalloon(c, w * (.08 + r() * .84), h * (.1 + r() * .45), s, cc[0], cc[1]); }
+      fireBalloon(c, w * .55, h * .42, 40 * u, '#E53935', '#FFCA28');
+      const sx = w * .55, sy = h * .42 + 52 * u; for (let i = 0; i < 40; i++) { const a = Math.PI * .2 + r() * Math.PI * .6, l = (10 + r() * 50) * u; c.strokeStyle = `rgba(255,${200 + r() * 55 | 0},120,${.5 + r() * .5})`; c.lineWidth = 1.2 * u; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l); c.stroke(); }
+      c.fillStyle = '#1B1235'; c.beginPath(); c.moveTo(0, h * .78); c.quadraticCurveTo(w * .25, h * .66, w * .5, h * .74); c.quadraticCurveTo(w * .8, h * .82, w, h * .7); c.lineTo(w, h); c.lineTo(0, h); c.fill();
+      Scenes.stupa(c, w * .22, h * .73, h * .1, '#120B26'); glow(c, w * .22, h * .69, 30 * u, '255,210,120', .35);
+      c.fillStyle = '#0D0820'; for (let i = 0; i < 40; i++) { const px = r() * w, ph = (14 + r() * 10) * u; c.beginPath(); c.arc(px, h * .9 - ph, 4.5 * u, 0, 7); c.fill(); c.beginPath(); c.roundRect(px - 5 * u, h * .9 - ph + 3 * u, 10 * u, ph + h * .1, 4 * u); c.fill(); }
+    },
+    kason(c, w, h) { const u = w / 360;
+      c.fillStyle = vg(c, 0, h * .7, ['#FFB74D', '#FFE0A3', '#FFF6E0']); c.fillRect(0, 0, w, h);
+      glow(c, w * .8, h * .12, w * .5, '255,240,180', .9); circ(c, w * .8, h * .12, 28 * u, '#FFFBEA');
+      c.fillStyle = 'rgba(214,150,80,.35)'; c.beginPath(); c.moveTo(0, h * .62); c.quadraticCurveTo(w * .4, h * .55, w, h * .6); c.lineTo(w, h * .7); c.lineTo(0, h * .7); c.fill();
+      Scenes.stupa(c, w * .84, h * .64, h * .16);
+      c.fillStyle = vg(c, h * .66, h, ['#E9C38E', '#C99A5B']); c.fillRect(0, h * .66, w, h * .34);
+      c.fillStyle = '#F5F1E6'; c.beginPath(); c.ellipse(w * .45, h * .8, w * .4, h * .045, 0, 0, 7); c.fill(); c.fillStyle = '#D9CDB5'; c.fillRect(w * .05, h * .8, w * .8, h * .03);
+      bodhiTree(c, w * .45, h * .8, h * .62);
+      c.strokeStyle = 'rgba(120,200,255,.85)'; c.lineWidth = 4 * u; c.lineCap = 'round'; c.beginPath(); c.moveTo(w * .78, h * .72); c.quadraticCurveTo(w * .62, h * .7, w * .52, h * .79); c.stroke();
+      waterPot(c, w * .8, h * .72, 16 * u); for (let i = 0; i < 6; i++) waterPot(c, w * (.1 + i * .16), h * .92, (12 + (i % 2) * 3) * u);
+      const r = R(4); for (let i = 0; i < 14; i++) bodhiLeaf(c, r() * w, h * (.05 + r() * .5), 6 * u, r() * 6, 'rgba(76,140,60,.75)');
+    },
+    waso(c, w, h) { const u = w / 360;
+      c.fillStyle = vg(c, 0, h * .7, ['#5E7A8C', '#9FB8C4', '#DCE8E4']); c.fillRect(0, 0, w, h);
+      [[.2, .1, 50], [.65, .07, 60], [.9, .16, 40], [.4, .2, 36]].forEach(([fx, fy, s]) => { c.fillStyle = 'rgba(80,100,115,.55)'; c.beginPath(); [[0, 0, 1], [-.9, .25, .7], [.9, .25, .75]].forEach(([dx, dy, rr]) => { c.moveTo(w * fx + dx * s * u + rr * s * u, h * fy + dy * s * u); c.arc(w * fx + dx * s * u, h * fy + dy * s * u, rr * s * u, 0, 7); }); c.fill(); });
+      c.fillStyle = '#6E8F6A'; c.beginPath(); c.moveTo(0, h * .55); c.quadraticCurveTo(w * .5, h * .48, w, h * .55); c.lineTo(w, h * .62); c.lineTo(0, h * .62); c.fill();
+      const mx = w * .62, my = h * .58; c.fillStyle = '#6D3B1F'; c.fillRect(mx - 60 * u, my - 30 * u, 120 * u, 30 * u);
+      for (let i = 0; i < 4; i++) { const tw = (150 - i * 32) * u, th = 14 * u, yy = my - 30 * u - i * 18 * u; c.fillStyle = '#4A2511'; c.beginPath(); c.moveTo(mx - tw / 2, yy); c.quadraticCurveTo(mx - tw * .32, yy - th * .8, mx - tw * .28, yy - th); c.lineTo(mx + tw * .28, yy - th); c.quadraticCurveTo(mx + tw * .32, yy - th * .8, mx + tw / 2, yy); c.fill(); }
+      Scenes.stupa(c, w * .2, h * .6, h * .14);
+      c.fillStyle = vg(c, h * .62, h, ['#7FAF6A', '#3F7A3A']); c.fillRect(0, h * .62, w, h * .38);
+      c.strokeStyle = 'rgba(200,230,170,.35)'; c.lineWidth = 1.5 * u; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(0, h * (.66 + i * .04)); c.lineTo(w, h * (.64 + i * .045)); c.stroke(); }
+      robeTray(c, w * .5, h * .82, 40 * u);
+      wasoFlower(c, w * .14, h * .82, 34 * u, 2); wasoFlower(c, w * .86, h * .84, 30 * u, 5); wasoFlower(c, w * .3, h * .93, 24 * u, 8); wasoFlower(c, w * .72, h * .94, 26 * u, 9);
+      const r = R(8); c.strokeStyle = 'rgba(230,240,255,.55)'; c.lineWidth = 1.1 * u; for (let i = 0; i < 110; i++) { const x = r() * w, y = r() * h, l = (8 + r() * 12) * u; c.beginPath(); c.moveTo(x, y); c.lineTo(x - l * .25, y + l); c.stroke(); }
+    },
+    htamane(c, w, h) { const u = w / 360;
+      c.fillStyle = vg(c, 0, h * .7, ['#1A1A3A', '#4A2C5A', '#C8705A']); c.fillRect(0, 0, w, h); stars(c, w, h * .4, 50, 12); moon(c, w * .72, h * .16, 30 * u);
+      c.fillStyle = '#2A1830'; c.beginPath(); c.moveTo(0, h * .6); c.quadraticCurveTo(w * .3, h * .52, w * .55, h * .58); c.quadraticCurveTo(w * .8, h * .63, w, h * .56); c.lineTo(w, h * .7); c.lineTo(0, h * .7); c.fill();
+      Scenes.stupa(c, w * .3, h * .6, h * .16); glow(c, w * .3, h * .52, 40 * u, '255,210,120', .3);
+      c.fillStyle = vg(c, h * .66, h, ['#6B4226', '#3A2314']); c.fillRect(0, h * .66, w, h * .34);
+      htamaneWok(c, w * .5, h * .8, 70 * u);
+      const r = R(5); for (let i = 0; i < 40; i++) { const x = w * .5 + (r() - .5) * 160 * u, y = h * (.45 + r() * .3); circ(c, x, y, (1 + r() * 2) * u, `rgba(255,${150 + r() * 100 | 0},60,${.4 + r() * .6})`); }
+      [[.12, .9, '#FFF3D6', 'နှမ်း'], [.88, .9, '#FFFDF5', 'အုန်း'], [.18, .78, '#D8A55A', 'မြေပဲ'], [.84, .76, '#E8C27A', 'ဂျင်း']].forEach(([fx, fy, col]) => { c.fillStyle = '#8D6E63'; c.beginPath(); c.ellipse(w * fx, h * fy, 26 * u, 9 * u, 0, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.ellipse(w * fx, h * fy - 3 * u, 21 * u, 6 * u, 0, 0, 7); c.fill(); });
+    },
+  };
+
+  // --- emoji (s = square size) ---
+  const emoji = {
+    oil_lamp: (c, s) => oilLamp(c, s / 2, s * .7, s * .3),
+    lantern: (c, s) => lantern(c, s / 2, s * .48, s * .28, '#E53935'),
+    star_lantern: (c, s) => starLantern(c, s / 2, s / 2, s * .38, '#FFB300'),
+    fire_balloon: (c, s) => fireBalloon(c, s / 2, s * .45, s * .3, '#E53935', '#FFCA28'),
+    full_moon: (c, s) => moon(c, s / 2, s / 2, s * .3),
+    bodhi_leaf: (c, s) => bodhiLeaf(c, s / 2, s * .42, s * .3, .3, '#43A047'),
+    water_pot: (c, s) => { waterPot(c, s / 2, s * .58, s * .3); bodhiLeaf(c, s * .62, s * .2, s * .1, .6, '#43A047'); },
+    waso_flower: (c, s) => wasoFlower(c, s / 2, s * .5, s * .5, 4),
+    robe: (c, s) => robeTray(c, s / 2, s * .55, s * .32),
+    htamane: (c, s) => htamaneWok(c, s / 2, s * .55, s * .3),
+  };
+
+  // --- card particles: kind decides what floats over the fortune card ---
+  function particles(c, kind, w, h, t) {
+    const u = w / 360, r = R(7);
+    for (let i = 0; i < 26; i++) {
+      const x0 = r() * w, sp = (.05 + r() * .1) * h, st = r() * h, sw = Math.sin((t + i) * 1.5) * 8 * u;
+      const down = ((st + t * sp) % (h * 1.1)) - h * .05, up = h - down;
+      if (kind == 'rise') { i % 4 == 0 ? fireBalloon(c, x0 + sw, up, (5 + i % 3 * 2) * u, '#E53935', '#FFCA28') : circ(c, x0 + sw, up, (1.5 + i % 3) * u, 'rgba(255,200,100,.85)'); }
+      else if (kind == 'lights') { glow(c, x0 + sw, up, (6 + i % 4 * 2) * u, '255,210,120', .8); circ(c, x0 + sw, up, 1.6 * u, '#FFF3C4'); }
+      else if (kind == 'leaves') bodhiLeaf(c, x0 + sw * 2, down, (5 + i % 3) * u, t + i, 'rgba(56,142,60,.85)');
+      else if (kind == 'rain') { c.strokeStyle = 'rgba(230,240,255,.7)'; c.lineWidth = 1.2 * u; const y = ((st + t * h * .6) % (h * 1.1)) - h * .05; c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 - 4 * u, y + 16 * u); c.stroke(); if (i % 5 == 0) wasoFlower(c, x0 + sw, down, 8 * u, i); }
+      else if (kind == 'sparks') circ(c, x0 + sw, up, (1.2 + i % 3) * u, `rgba(255,${150 + i * 4},60,.9)`);
+    }
+  }
+  return { scenes, emoji, particles };
+})();
+
+// Bloom Filter Studio: colour looks, festival frames and Myanmar face stickers. Needs TG (thingyan.js) and FV (festivals.js).
+const FL = (() => {
+  // ---- colour looks as 4x5 matrices (same maths as Android ColorMatrix) ----
+  const I = () => [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
+  function cat(a, b) { // result = b · a (apply a first, then b)
+    const o = new Array(20);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
+      let v = c == 4 ? b[r * 5 + 4] : 0;
+      for (let k = 0; k < 4; k++) v += b[r * 5 + k] * a[k * 5 + c];
+      o[r * 5 + c] = v;
+    }
+    return o;
+  }
+  function sat(s) { const m = I(), R = .213 * (1 - s), G = .715 * (1 - s), B = .072 * (1 - s);
+    [[R + s, G, B], [R, G + s, B], [R, G, B + s]].forEach((row, i) => { m[i * 5] = row[0]; m[i * 5 + 1] = row[1]; m[i * 5 + 2] = row[2]; }); return m; }
+  function scale(r, g, b) { const m = I(); m[0] = r; m[6] = g; m[12] = b; return m; }
+  function offset(r, g, b) { const m = I(); m[4] = r; m[9] = g; m[14] = b; return m; }
+  function contrast(k) { const m = scale(k, k, k), o = 128 * (1 - k); m[4] = o; m[9] = o; m[14] = o; return m; }
+  const chain = (...ms) => ms.reduce((a, b) => cat(a, b), I());
+
+  const looks = [
+    { id: 'none', name: 'မူရင်း', m: null },
+    { id: 'fresh', name: 'ရေကြည်', m: chain(sat(1.2), contrast(1.05), scale(.95, 1.04, 1.15), offset(-4, 6, 16)) },
+    { id: 'gold', name: 'ပုဂံရွှေ', m: chain(sat(1.1), scale(1.12, 1, .82), offset(10, 4, -6)) },
+    { id: 'padauk', name: 'ပိတောက်', m: chain(sat(1.25), scale(1.08, 1.06, .8), offset(6, 8, -10)) },
+    { id: 'film', name: 'ရုပ်ရှင်ဟောင်း', m: chain(sat(.6), contrast(.85), scale(1.08, 1, .88), offset(18, 12, 6)) },
+    { id: 'night', name: 'ညမီး', m: chain(sat(1.1), contrast(1.2), scale(.85, .95, 1.2), offset(-10, -4, 14)) },
+    { id: 'bw', name: 'အဖြူအမဲ', m: chain(sat(0), contrast(1.15)) },
+  ];
+  function applyLook(src, look) { // returns a canvas with the look baked in
+    const out = document.createElement('canvas'); out.width = src.width; out.height = src.height;
+    const c = out.getContext('2d'); c.drawImage(src, 0, 0);
+    if (!look.m) return out;
+    const d = c.getImageData(0, 0, out.width, out.height), p = d.data, m = look.m;
+    for (let i = 0; i < p.length; i += 4) {
+      const r = p[i], g = p[i + 1], b = p[i + 2];
+      p[i] = m[0] * r + m[1] * g + m[2] * b + m[4];
+      p[i + 1] = m[5] * r + m[6] * g + m[7] * b + m[9];
+      p[i + 2] = m[10] * r + m[11] * g + m[12] * b + m[14];
+    }
+    c.putImageData(d, 0, 0); return out;
+  }
+
+  // ---- festival frames ----
+  const FR = {
+    thingyan: { kind: 'thingyan', corner: 'padauk', row: 'water_pot', band: ['#0277BD', '#29B6F6'] },
+    tazaungdaing: { kind: 'rise', corner: 'fire_balloon', row: 'star_lantern', band: ['#311B92', '#7E57C2'] },
+    thadingyut: { kind: 'lights', corner: 'lantern', row: 'oil_lamp', band: ['#BF360C', '#FFA000'] },
+    kason: { kind: 'leaves', corner: 'bodhi_leaf', row: 'water_pot', band: ['#1B5E20', '#66BB6A'] },
+    waso: { kind: 'rain', corner: 'waso_flower', row: 'robe', band: ['#E65100', '#FFB300'] },
+    htamane: { kind: 'sparks', corner: 'htamane', row: 'htamane', band: ['#4E342E', '#A1887F'] },
+  };
+  function em(c, key, x, y, s, rot) {
+    c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.translate(-s / 2, -s / 2);
+    if (key == 'padauk') TG.padaukCluster(c, s / 2, s / 2, s * .42, 5); else FV.emoji[key](c, s);
+    c.restore();
+  }
+  const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  function frame(c, festId, w, h, t, greet, tag) {
+    const f = FR[festId]; if (!f) return;
+    const u = w / 360;
+    FV.particles(c, f.kind == 'thingyan' ? 'thingyan' : f.kind, w, h, t);
+    if (f.kind == 'thingyan') { const r = (s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)(3);
+      for (let i = 0; i < 16; i++) { const x = r() * w, sp = .1 + r() * .1, y = ((r() * h + t * sp * h) % (h * 1.1)) - h * .05; TG.drop(c, x, y, (2.5 + i % 4) * u, 'rgba(225,245,255,.85)'); } }
+    // corners swing a little
+    const sw = Math.sin(t * 2) * .08, cs = 92 * u;
+    em(c, f.corner, cs * .5, cs * .5, cs, -.2 + sw);
+    em(c, f.corner, w - cs * .5, cs * .5, cs, .2 - sw);
+    // ribbon slides up from the bottom
+    const k = ease((t - .3) / .7), bh = 108 * u, by = h - bh * k;
+    const g = c.createLinearGradient(0, by, w, by); g.addColorStop(0, f.band[0]); g.addColorStop(1, f.band[1]);
+    c.globalAlpha = .92; c.fillStyle = g; c.fillRect(0, by, w, bh + 2); c.globalAlpha = 1;
+    for (let i = 0; i < 5; i++) em(c, f.row, w * (i + .5) / 5, by - 6 * u + Math.sin(t * 3 + i) * 3 * u, 40 * u, 0);
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `700 ${21 * u}px Padauk, "Noto Sans Myanmar", sans-serif`; c.fillText(greet, w / 2, by + bh * .46, w * .9);
+    c.font = `600 ${13 * u}px system-ui, sans-serif`; c.globalAlpha = .9; c.fillText(tag + '  #BloomFilter', w / 2, by + bh * .78, w * .9); c.globalAlpha = 1;
+  }
+
+  // ---- face stickers; anchor = the two eyes in image space ----
+  function local(c, a, fn) {
+    const dx = a.rx - a.lx, dy = a.ry - a.ly, d = Math.hypot(dx, dy) * (a.s || 1);
+    c.save(); c.translate((a.lx + a.rx) / 2, (a.ly + a.ry) / 2); c.rotate(Math.atan2(dy, dx)); fn(d); c.restore();
+  }
+  function thanakaPatch(c, x, y, r, flip) {
+    const g = c.createRadialGradient(x, y, r * .2, x, y, r);
+    g.addColorStop(0, 'rgba(244,226,170,.78)'); g.addColorStop(.75, 'rgba(240,218,155,.6)'); g.addColorStop(1, 'rgba(240,218,155,0)');
+    c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r, r * .85, 0, 0, 7); c.fill();
+    // leaf pattern drawn with a fingertip, the classic Myanmar look
+    c.save(); c.translate(x, y); c.scale(flip, 1); c.rotate(-.5);
+    c.strokeStyle = 'rgba(205,170,95,.75)'; c.lineWidth = r * .07; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, r * .55); c.quadraticCurveTo(r * .45, 0, 0, -r * .6); c.quadraticCurveTo(-r * .45, 0, 0, r * .55); c.stroke();
+    c.beginPath(); c.moveTo(0, r * .55); c.lineTo(0, -r * .45);
+    for (let i = 0; i < 3; i++) { const yy = r * (.25 - i * .25); c.moveTo(0, yy); c.lineTo(r * .22, yy - r * .14); c.moveTo(0, yy); c.lineTo(-r * .22, yy - r * .14); }
+    c.stroke(); c.restore();
+  }
+  const stickers = [
+    { id: 'thanaka', name: 'သနပ်ခါး', draw: (c, d) => { thanakaPatch(c, -.78 * d, .78 * d, .42 * d, -1); thanakaPatch(c, .78 * d, .78 * d, .42 * d, 1); } },
+    { id: 'padauk', name: 'ပိတောက်ပန်း', draw: (c, d) => { TG.padaukCluster(c, 1.3 * d, -1.05 * d, .55 * d, 11); } },
+    { id: 'glasses', name: 'နေကာမျက်မှန်', draw: (c, d) => {
+      const lw = .82 * d, lh = .58 * d;
+      [-1, 1].forEach(s => { const x = s * .52 * d;
+        const g = c.createLinearGradient(0, -lh / 2, 0, lh / 2); g.addColorStop(0, 'rgba(20,40,70,.92)'); g.addColorStop(1, 'rgba(0,140,200,.82)');
+        c.fillStyle = g; c.beginPath(); c.roundRect(x - lw / 2, -lh / 2, lw, lh, lh * .45); c.fill();
+        c.strokeStyle = '#FFC400'; c.lineWidth = .06 * d; c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - lw * .2, -lh * .18, lw * .12, lh * .1, -.4, 0, 7); c.fill();
+        TG.drop(c, x + lw * .22, lh * .1, .06 * d, 'rgba(255,255,255,.8)'); });
+      c.strokeStyle = '#FFC400'; c.lineWidth = .07 * d; c.beginPath(); c.moveTo(-.12 * d, -.08 * d); c.quadraticCurveTo(0, -.18 * d, .12 * d, -.08 * d); c.stroke();
+      c.beginPath(); c.moveTo(-.93 * d, -.1 * d); c.lineTo(-1.15 * d, -.16 * d); c.moveTo(.93 * d, -.1 * d); c.lineTo(1.15 * d, -.16 * d); c.stroke(); } },
+    { id: 'gaung', name: 'ခေါင်းပေါင်း', draw: (c, d) => {
+      const w = 2.5 * d, y = -1.5 * d, h = .78 * d;
+      const g = c.createLinearGradient(0, y - h / 2, 0, y + h / 2); g.addColorStop(0, '#F8BBD0'); g.addColorStop(1, '#EC407A');
+      c.fillStyle = g; c.beginPath(); c.ellipse(0, y, w / 2, h / 2, 0, Math.PI, 0); c.lineTo(w / 2, y + h * .25); c.quadraticCurveTo(0, y + h * .55, -w / 2, y + h * .25); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = .05 * d;
+      for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * w * .16 - w * .08, y - h * .42); c.quadraticCurveTo(i * w * .16, y, i * w * .16 + w * .06, y + h * .35); c.stroke(); }
+      // the side knot and flap (gaung baung's ear)
+      c.fillStyle = '#D81B60'; c.beginPath(); c.ellipse(w * .44, y - h * .05, .2 * d, .16 * d, 0, 0, 7); c.fill();
+      c.fillStyle = '#F48FB1'; c.beginPath(); c.moveTo(w * .46, y - h * .1); c.quadraticCurveTo(w * .7, y - h * .9, w * .62, y - h * 1.1); c.quadraticCurveTo(w * .5, y - h * .6, w * .4, y - h * .2); c.fill(); } },
+  ];
+  function drawStickers(c, anchors, ids) {
+    anchors.forEach(a => local(c, a, d => stickers.forEach(s => { if (ids.has(s.id)) s.draw(c, d); })));
+  }
+
+  // ---- whole frame: photo (cover-fit, slow zoom) + stickers + frame ----
+  function render(c, st, w, h, t) {
+    const img = st.photo, z = 1 + .07 * Math.min(1, t / 6), k = Math.max(w / img.width, h / img.height) * z;
+    const dx = (w - img.width * k) / 2 + Math.sin(t * .5) * 4 * (w / 360), dy = (h - img.height * k) / 2;
+    c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+    c.save(); c.translate(dx, dy); c.scale(k, k); c.drawImage(img, 0, 0); drawStickers(c, st.anchors, st.stickers); c.restore();
+    frame(c, st.fest, w, h, t, st.greet, st.tag);
+  }
+
+  // ---- built-in sample portrait so the preview works with no upload ----
+  function samplePhoto(W, H) {
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+    TG.scene(c, W, H);
+    c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(0, 0, W, H);
+    const cx = W * .5, cy = H * .44, r = W * .2;
+    c.fillStyle = '#1B1B1B'; c.beginPath(); c.ellipse(cx, cy - r * .15, r * 1.2, r * 1.3, 0, 0, 7); c.fill(); // hair
+    c.fillStyle = '#FFB74D'; c.beginPath(); c.moveTo(cx - r * 1.6, H); c.quadraticCurveTo(cx - r * 1.5, cy + r * 1.5, cx, cy + r * 1.45); c.quadraticCurveTo(cx + r * 1.5, cy + r * 1.5, cx + r * 1.6, H); c.fill(); // blouse
+    c.fillStyle = '#C98B5E'; c.fillRect(cx - r * .3, cy + r * .8, r * .6, r * .7);
+    c.fillStyle = '#D9A074'; c.beginPath(); c.ellipse(cx, cy + r * .1, r * .9, r * 1.08, 0, 0, 7); c.fill(); // face
+    c.fillStyle = '#1B1B1B'; c.beginPath(); c.ellipse(cx, cy - r * .8, r * .95, r * .45, 0, Math.PI, 0); c.fill(); // fringe
+    const ey = cy - r * .05, ex = r * .36;
+    [-1, 1].forEach(s => { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(cx + s * ex, ey, r * .16, r * .1, 0, 0, 7); c.fill();
+      c.fillStyle = '#2B1A10'; c.beginPath(); c.arc(cx + s * ex, ey, r * .08, 0, 7); c.fill();
+      c.strokeStyle = '#2B1A10'; c.lineWidth = r * .04; c.beginPath(); c.moveTo(cx + s * ex - r * .17, ey - r * .2); c.quadraticCurveTo(cx + s * ex, ey - r * .28, cx + s * ex + r * .17, ey - r * .2); c.stroke(); });
+    c.strokeStyle = '#B5704A'; c.lineWidth = r * .05; c.beginPath(); c.moveTo(cx, ey + r * .1); c.lineTo(cx - r * .06, ey + r * .38); c.lineTo(cx + r * .04, ey + r * .4); c.stroke();
+    c.fillStyle = '#C2185B'; c.beginPath(); c.moveTo(cx - r * .25, cy + r * .58); c.quadraticCurveTo(cx, cy + r * .82, cx + r * .25, cy + r * .58); c.quadraticCurveTo(cx, cy + r * .66, cx - r * .25, cy + r * .58); c.fill();
+    return { canvas: cv, anchors: [{ lx: cx - ex, ly: ey, rx: cx + ex, ry: ey, s: 1 }] };
+  }
+
+  return { looks, applyLook, frame, stickers, drawStickers, render, samplePhoto, FR };
+})();
+
+const ABROAD = {"countries": [{"id": "th", "my": "ထိုင်း", "flag": "🇹🇭", "lang": "th", "cur": "THB", "sym": "฿", "em": [["ရဲ", "191"], ["လူနာတင်ကား", "1669"], ["မီးသတ်", "199"], ["ခရီးသွား ရဲ", "1155"]]}, {"id": "my", "my": "မလေးရှား", "flag": "🇲🇾", "lang": "ms", "cur": "MYR", "sym": "RM", "em": [["ရဲ / လူနာတင်ကား", "999"], ["မီးသတ်", "994"]]}, {"id": "sg", "my": "စင်ကာပူ", "flag": "🇸🇬", "lang": "en", "cur": "SGD", "sym": "S$", "em": [["ရဲ", "999"], ["လူနာတင်ကား / မီးသတ်", "995"]]}, {"id": "jp", "my": "ဂျပန်", "flag": "🇯🇵", "lang": "ja", "cur": "JPY", "sym": "¥", "em": [["ရဲ", "110"], ["လူနာတင်ကား / မီးသတ်", "119"]]}, {"id": "kr", "my": "ကိုရီးယား", "flag": "🇰🇷", "lang": "ko", "cur": "KRW", "sym": "₩", "em": [["ရဲ", "112"], ["လူနာတင်ကား / မီးသတ်", "119"], ["နိုင်ငံခြားသား အကူအညီ", "1345"]]}, {"id": "tw", "my": "ထိုင်ဝမ်", "flag": "🇹🇼", "lang": "zh", "cur": "TWD", "sym": "NT$", "em": [["ရဲ", "110"], ["လူနာတင်ကား / မီးသတ်", "119"], ["နိုင်ငံခြား အလုပ်သမား hotline", "1955"]]}, {"id": "ae", "my": "ယူအေအီး (ဒူဘိုင်း)", "flag": "🇦🇪", "lang": "en", "cur": "AED", "sym": "AED", "em": [["ရဲ", "999"], ["လူနာတင်ကား", "998"], ["မီးသတ်", "997"]]}, {"id": "us", "my": "အမေရိကန်", "flag": "🇺🇸", "lang": "en", "cur": "USD", "sym": "$", "em": [["ရဲ / လူနာတင်ကား / မီးသတ်", "911"]]}, {"id": "gb", "my": "ယူကေ", "flag": "🇬🇧", "lang": "en", "cur": "GBP", "sym": "£", "em": [["ရဲ / လူနာတင်ကား / မီးသတ်", "999"]]}, {"id": "au", "my": "ဩစတြေးလျ", "flag": "🇦🇺", "lang": "en", "cur": "AUD", "sym": "A$", "em": [["ရဲ / လူနာတင်ကား / မီးသတ်", "000"]]}], "groups": ["အခြေခံ", "အရေးပေါ်", "ကျန်းမာရေး", "နေ့စဉ်", "အလုပ်"], "phrases": [{"g": 0, "my": "မင်္ဂလာပါ", "t": {"th": ["สวัสดีครับ/ค่ะ", "sawatdee khrap/kha"], "ms": ["Hai, apa khabar?", ""], "ja": ["こんにちは", "konnichiwa"], "ko": ["안녕하세요", "annyeonghaseyo"], "zh": ["你好", "nǐ hǎo"], "en": ["Hello", ""]}}, {"g": 0, "my": "ကျေးဇူးတင်ပါတယ်", "t": {"th": ["ขอบคุณครับ/ค่ะ", "khop khun khrap/kha"], "ms": ["Terima kasih", ""], "ja": ["ありがとうございます", "arigatou gozaimasu"], "ko": ["감사합니다", "gamsahamnida"], "zh": ["謝謝", "xièxie"], "en": ["Thank you", ""]}}, {"g": 0, "my": "တောင်းပန်ပါတယ် / ခွင့်ပြုပါ", "t": {"th": ["ขอโทษครับ/ค่ะ", "kho thot khrap/kha"], "ms": ["Maaf", ""], "ja": ["すみません", "sumimasen"], "ko": ["죄송합니다", "joesonghamnida"], "zh": ["對不起", "duìbuqǐ"], "en": ["Sorry / Excuse me", ""]}}, {"g": 0, "my": "နားမလည်ဘူး၊ ဖြည်းဖြည်း ပြောပေးပါ", "t": {"th": ["ไม่เข้าใจ ช่วยพูดช้าๆ หน่อยครับ/ค่ะ", "mai khao jai, chuay phut cha cha noi"], "ms": ["Saya tidak faham. Tolong cakap perlahan-lahan.", ""], "ja": ["わかりません。ゆっくり話してください。", "wakarimasen. yukkuri hanashite kudasai"], "ko": ["잘 모르겠어요. 천천히 말해 주세요.", "jal moreugesseoyo. cheoncheonhi malhae juseyo"], "zh": ["我聽不懂，請說慢一點。", "wǒ tīng bù dǒng, qǐng shuō màn yìdiǎn"], "en": ["I don't understand. Please speak slowly.", ""]}}, {"g": 0, "my": "မြန်မာနိုင်ငံက လာတာပါ", "t": {"th": ["ผม/ฉันมาจากเมียนมา", "phom/chan ma jak Myanmar"], "ms": ["Saya dari Myanmar.", ""], "ja": ["ミャンマーから来ました。", "Myanmā kara kimashita"], "ko": ["저는 미얀마에서 왔어요.", "jeoneun miyanma-eseo wasseoyo"], "zh": ["我是從緬甸來的。", "wǒ shì cóng Miǎndiàn lái de"], "en": ["I am from Myanmar.", ""]}}, {"g": 0, "my": "ရေးပြပေးပါ", "t": {"th": ["ช่วยเขียนให้หน่อยครับ/ค่ะ", "chuay khian hai noi"], "ms": ["Tolong tulis.", ""], "ja": ["書いてください。", "kaite kudasai"], "ko": ["써 주세요.", "sseo juseyo"], "zh": ["請寫下來。", "qǐng xiě xiàlái"], "en": ["Please write it down.", ""]}}, {"g": 1, "my": "ကူညီပါဦး!", "t": {"th": ["ช่วยด้วย!", "chuay duay"], "ms": ["Tolong saya!", ""], "ja": ["助けてください！", "tasukete kudasai"], "ko": ["도와주세요!", "dowajuseyo"], "zh": ["請幫幫我！", "qǐng bāngbang wǒ"], "en": ["Please help me!", ""]}}, {"g": 1, "my": "လူနာတင်ကား ခေါ်ပေးပါ", "t": {"th": ["ช่วยเรียกรถพยาบาลหน่อย", "chuay riak rot phayaban noi"], "ms": ["Tolong panggil ambulans.", ""], "ja": ["救急車を呼んでください。", "kyūkyūsha o yonde kudasai"], "ko": ["구급차를 불러 주세요.", "gugeupchareul bulleo juseyo"], "zh": ["請叫救護車。", "qǐng jiào jiùhùchē"], "en": ["Please call an ambulance.", ""]}}, {"g": 1, "my": "ရဲ ခေါ်ပေးပါ", "t": {"th": ["ช่วยเรียกตำรวจหน่อย", "chuay riak tamruat noi"], "ms": ["Tolong panggil polis.", ""], "ja": ["警察を呼んでください。", "keisatsu o yonde kudasai"], "ko": ["경찰을 불러 주세요.", "gyeongchareul bulleo juseyo"], "zh": ["請叫警察。", "qǐng jiào jǐngchá"], "en": ["Please call the police.", ""]}}, {"g": 1, "my": "လမ်းပျောက်နေတယ်", "t": {"th": ["ผม/ฉันหลงทาง", "phom/chan long thang"], "ms": ["Saya sesat.", ""], "ja": ["道に迷いました。", "michi ni mayoimashita"], "ko": ["길을 잃었어요.", "gireul ilheosseoyo"], "zh": ["我迷路了。", "wǒ mílù le"], "en": ["I'm lost.", ""]}}, {"g": 1, "my": "ပတ်စ်ပို့ ပျောက်သွားတယ်", "t": {"th": ["ผม/ฉันทำพาสปอร์ตหาย", "phom/chan tham passport hai"], "ms": ["Pasport saya hilang.", ""], "ja": ["パスポートをなくしました。", "pasupōto o nakushimashita"], "ko": ["여권을 잃어버렸어요.", "yeogwoneul ilheobeoryeosseoyo"], "zh": ["我的護照不見了。", "wǒ de hùzhào bú jiàn le"], "en": ["I lost my passport.", ""]}}, {"g": 1, "my": "ဒီဖုန်းနံပါတ်ကို ဆက်ပေးပါ", "t": {"th": ["ช่วยโทรเบอร์นี้หน่อย", "chuay tho ber nee noi"], "ms": ["Tolong telefon nombor ini.", ""], "ja": ["この番号に電話してください。", "kono bangō ni denwa shite kudasai"], "ko": ["이 번호로 전화해 주세요.", "i beonhoro jeonhwahae juseyo"], "zh": ["請打這個電話號碼。", "qǐng dǎ zhège diànhuà hàomǎ"], "en": ["Please call this number.", ""]}}, {"g": 2, "my": "နေမကောင်းဘူး", "t": {"th": ["ผม/ฉันไม่สบาย", "phom/chan mai sabai"], "ms": ["Saya tidak sihat.", ""], "ja": ["体の調子が悪いです。", "karada no chōshi ga warui desu"], "ko": ["몸이 아파요.", "momi apayo"], "zh": ["我身體不舒服。", "wǒ shēntǐ bù shūfu"], "en": ["I don't feel well.", ""]}}, {"g": 2, "my": "ဆေးရုံ ဘယ်မှာလဲ", "t": {"th": ["โรงพยาบาลอยู่ที่ไหน", "rong phayaban yu thi nai"], "ms": ["Di mana hospital?", ""], "ja": ["病院はどこですか？", "byōin wa doko desu ka"], "ko": ["병원이 어디예요?", "byeongwoni eodiyeyo"], "zh": ["醫院在哪裡？", "yīyuàn zài nǎlǐ"], "en": ["Where is the hospital?", ""]}}, {"g": 2, "my": "ဒီနေရာ နာတယ်", "t": {"th": ["เจ็บตรงนี้", "jep trong nee"], "ms": ["Sakit di sini.", ""], "ja": ["ここが痛いです。", "koko ga itai desu"], "ko": ["여기가 아파요.", "yeogiga apayo"], "zh": ["這裡痛。", "zhèlǐ tòng"], "en": ["It hurts here.", ""]}}, {"g": 2, "my": "ဆရာဝန် ပြချင်တယ်", "t": {"th": ["ผม/ฉันอยากพบหมอ", "phom/chan yak phop mo"], "ms": ["Saya perlu jumpa doktor.", ""], "ja": ["医者に診てもらいたいです。", "isha ni mite moraitai desu"], "ko": ["의사를 만나고 싶어요.", "uisareul mannago sipeoyo"], "zh": ["我要看醫生。", "wǒ yào kàn yīshēng"], "en": ["I need to see a doctor.", ""]}}, {"g": 3, "my": "အိမ်သာ ဘယ်မှာလဲ", "t": {"th": ["ห้องน้ำอยู่ที่ไหน", "hong nam yu thi nai"], "ms": ["Di mana tandas?", ""], "ja": ["トイレはどこですか？", "toire wa doko desu ka"], "ko": ["화장실이 어디예요?", "hwajangsiri eodiyeyo"], "zh": ["廁所在哪裡？", "cèsuǒ zài nǎlǐ"], "en": ["Where is the toilet?", ""]}}, {"g": 3, "my": "ဒါ ဘယ်လောက်လဲ", "t": {"th": ["อันนี้เท่าไหร่", "an nee thao rai"], "ms": ["Berapa harga ini?", ""], "ja": ["これはいくらですか？", "kore wa ikura desu ka"], "ko": ["이거 얼마예요?", "igeo eolmayeyo"], "zh": ["這個多少錢？", "zhège duōshǎo qián"], "en": ["How much is this?", ""]}}, {"g": 3, "my": "ဈေးလျှော့ပေးလို့ ရမလား", "t": {"th": ["ลดได้ไหม", "lot dai mai"], "ms": ["Boleh kurang sikit?", ""], "ja": ["少し安くなりますか？", "sukoshi yasuku narimasu ka"], "ko": ["좀 깎아 주세요.", "jom kkakka juseyo"], "zh": ["可以便宜一點嗎？", "kěyǐ piányi yìdiǎn ma"], "en": ["Can you give me a discount?", ""]}}, {"g": 3, "my": "ရေ/မီး ပျက်နေတယ်", "t": {"th": ["น้ำ/ไฟเสีย", "nam/fai sia"], "ms": ["Air/elektrik rosak.", ""], "ja": ["水／電気が使えません。", "mizu/denki ga tsukaemasen"], "ko": ["물이 안 나와요 / 전기가 안 들어와요.", "muri an nawayo / jeongiga an deureowayo"], "zh": ["沒有水／沒有電。", "méiyǒu shuǐ / méiyǒu diàn"], "en": ["The water / electricity is not working.", ""]}}, {"g": 3, "my": "ဘူတာ ဘယ်မှာလဲ", "t": {"th": ["สถานีอยู่ที่ไหน", "sathani yu thi nai"], "ms": ["Di mana stesen?", ""], "ja": ["駅はどこですか？", "eki wa doko desu ka"], "ko": ["역이 어디예요?", "yeogi eodiyeyo"], "zh": ["車站在哪裡？", "chēzhàn zài nǎlǐ"], "en": ["Where is the station?", ""]}}, {"g": 4, "my": "လစာ ဘယ်နေ့ ထုတ်ပေးမလဲ", "t": {"th": ["เงินเดือนออกวันไหน", "ngern duean ok wan nai"], "ms": ["Bila gaji dibayar?", ""], "ja": ["給料日はいつですか？", "kyūryōbi wa itsu desu ka"], "ko": ["월급날이 언제예요?", "wolgeumnari eonjeyeyo"], "zh": ["什麼時候發薪水？", "shénme shíhòu fā xīnshuǐ"], "en": ["When is payday?", ""]}}, {"g": 4, "my": "လစာ မရသေးဘူး", "t": {"th": ["ยังไม่ได้รับเงินเดือน", "yang mai dai rap ngern duean"], "ms": ["Saya belum terima gaji.", ""], "ja": ["まだ給料をもらっていません。", "mada kyūryō o moratte imasen"], "ko": ["아직 월급을 못 받았어요.", "ajik wolgeubeul mot badasseoyo"], "zh": ["我還沒有拿到薪水。", "wǒ hái méiyǒu ná dào xīnshuǐ"], "en": ["I haven't received my salary yet.", ""]}}, {"g": 4, "my": "မနက်ဖြန် ခွင့်ယူလို့ ရမလား", "t": {"th": ["พรุ่งนี้ขอลาหยุดได้ไหม", "phrung nee kho la yut dai mai"], "ms": ["Boleh saya cuti esok?", ""], "ja": ["明日休んでもいいですか？", "ashita yasunde mo ii desu ka"], "ko": ["내일 쉬어도 될까요?", "naeil swieodo doelkkayo"], "zh": ["明天可以請假嗎？", "míngtiān kěyǐ qǐngjià ma"], "en": ["Can I take a day off tomorrow?", ""]}}]};
+
+</script>
+<script>
+(function(){
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+const R = s => { let x = s >>> 0 || 1; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; };
+const my = s => String(s).replace(/\d/g, d => String.fromCharCode(0x1040 + +d));
+const FONT = '"Padauk","Noto Sans Myanmar",sans-serif';
+
+/* ---------- festivals ---------- */
+const FEST = [
+ {id:'htamane',my:'ထမနဲပွဲ',e:'🍚',tag:'#BloomHtamane',end:[2,10],head:'တပို့တွဲ ထမနဲ ဆုမင်္ဂလာ',cta:'မင်းရဲ့ ထမနဲ ဆုကော? 👇',acc:'#BF360C',ink:'#4E342E',part:'sparks',scene:FV.scenes.htamane,corner:'htamane',
+  titles:['ထမနဲ ထိုးသူ 💪','နှမ်းလေး ပေါက်ပေါက် ✨','အုန်းသီးလေး 🥥','ဂျင်းစပ်စပ် 🔥','ထမနဲ ချက်ဆရာကြီး 👨‍🍳','ကောက်ညှင်း ချိုချို 🍚'],
+  bless:['ထမနဲလို ပူးကပ်တဲ့ မိတ်ဆွေတွေ ရမယ် 🤝','ချိုမြိန်တဲ့ နှစ်တစ်နှစ် ဖြစ်မယ် 🍯','ကြိုးစားသလောက် ပြန်ရမယ် 💪','မိသားစု စုစုစည်းစည်း ရှိမယ် 🏡','ငွေကြေး ပြည့်ပြည့်လျှံလျှံ ရှိမယ် 💰','ကျန်းမာရေး ပူပူနွေးနွေး ကောင်းမယ် 🔥'],
+  greet:['ထမနဲ လာစားကြနော် 🍚','တပို့တွဲလပြည့် ပျော်ရွှင်ပါစေ 🌕']},
+ {id:'thingyan',my:'သင်္ကြန်',e:'💦',tag:'#BloomThingyan',end:[3,17],head:'သင်္ကြန် ကံကြမ္မာ',cta:'မင်းရဲ့ ကံကြမ္မာကော? 👇',acc:'#E53935',ink:'#0D47A1',part:'thingyan',scene:TG.scene,corner:null,
+  titles:["ရေပက်ဘုရင် 👑💦","ပိတောက်ပန်းလေး 🌼","သနပ်ခါး ချောချော ✨","ရေသေနတ် စစ်သူကြီး 🔫","မဏ္ဍပ် DJ 🎶","မုန့်လုံးရေပေါ် ချစ်စရာ 🍡","ငွေဖလား ကံထူးရှင် 🥣","ရေစိုမှာကြောက်သူ 🙈","ရေပုံးကြီး အရှင် 🪣","သင်္ကြန် Dancer 💃"],
+  bless:["ဒီနှစ် ငွေကြေးတွေ ရေလိုစီးဝင်မယ့်နှစ် 💰","အချစ်ရေး ပိတောက်လို ပွင့်လန်းမယ့်နှစ် 💕","ခရီးတွေ အများကြီး ထွက်ရမယ့်နှစ် ✈️","ကျန်းမာပြီး စိတ်ချမ်းသာမယ့်နှစ် 💪","အလုပ်မှာ ရာထူးတက်မယ့်နှစ် 📈","သူငယ်ချင်းကောင်းတွေ တိုးလာမယ့်နှစ် 🤝","စာမေးပွဲတွေ အောင်မြင်မယ့်နှစ် 🎓","ထီပေါက်လောက်အောင် ကံထူးမယ့်နှစ် 🍀","မိသားစု သာယာပျော်ရွှင်မယ့်နှစ် 🏡","အိပ်မက်တွေ အကောင်အထည်ပေါ်မယ့်နှစ် 🌈"],
+  greet:["မင်္ဂလာနှစ်သစ်ပါ 🌼💦","သင်္ကြန် ပျော်ပျော်နော် 💦","ရေလာပက်မယ်နော် 🔫💦"]},
+ {id:'kason',my:'ကဆုန်',e:'🌳',tag:'#BloomKason',end:[4,31],head:'ကဆုန် ညောင်ရေသွန်း ဆုမင်္ဂလာ',cta:'မင်းရဲ့ ကဆုန်ဆုကော? 👇',acc:'#2E7D32',ink:'#5D4037',part:'leaves',scene:FV.scenes.kason,corner:'bodhi_leaf',
+  titles:['ညောင်ပင်လေး 🌳','ရေအိုးလှလှ 🏺','စိတ်အေး ဗောဓိ 🍃','ကဆုန်လပြည့် လမင်း 🌕','ကုသိုလ်ရှင် ✨','နေပူထဲက ရေအေး 💧'],
+  bless:['ညောင်ပင်လို ရှင်သန်ကြီးထွားမယ့်နှစ် 🌳','ပူတဲ့ရက်တွေမှာ အေးချမ်းမှုတွေ ရမယ် 💧','ကုသိုလ်ကံတွေ ပွင့်လန်းမယ် ✨','မိသားစု ကျန်းမာချမ်းသာမယ် 🏡','ရည်ရွယ်ထားတာ အောင်မြင်မယ် 🎯','ဘဝမှာ အရိပ်ကောင်းကောင်း ရမယ် 🍃'],
+  greet:['ကဆုန်လပြည့် ညောင်ရေသွန်းပွဲ သွားကြရအောင် 🌳💧','ကုသိုလ်ယူကြရအောင် 🙏']},
+ {id:'waso',my:'ဝါဆို',e:'🌼',tag:'#BloomWaso',end:[6,31],head:'ဝါဆို ဆုမင်္ဂလာ',cta:'မင်းရဲ့ ဝါဆိုဆုကော? 👇',acc:'#E8892B',ink:'#2F4F3A',part:'rain',scene:FV.scenes.waso,corner:'waso_flower',
+  titles:['ဝါဆိုပန်းလေး 🌼','မိုးစက်လေး 🌧️','သင်္ကန်းကပ်ရှင် 🙏','မိုးရာသီ ကဗျာဆရာ 📝','ထီးလှလှ ☂️','ကုသိုလ်ရှင် ✨'],
+  bless:['မိုးလို ကံကောင်းတွေ ရွာမယ့် ဝါတွင်း 🌧️','ဝါတွင်းမှာ ကောင်းတဲ့အကျင့်တစ်ခု စတင်ရမယ် 🌱','စိတ်ငြိမ်ငြိမ်နဲ့ အောင်မြင်မှု ရမယ် 🙏','ချစ်ရသူဆီက သတင်းကောင်း ရမယ် 💌','ပညာရေးမှာ တိုးတက်မယ် 📚','ငွေကြေး မိုးရေလို စီးဝင်မယ် 💰'],
+  greet:['ဝါဆိုသင်္ကန်း ကပ်လှူကြရအောင် 🙏','ဝါဆိုပန်းလေးတွေ ပွင့်ပြီ 🌼']},
+ {id:'thadingyut',my:'သီတင်းကျွတ်',e:'🏮',tag:'#BloomThadingyut',end:[9,31],head:'သီတင်းကျွတ် မီးထွန်း ဆုမင်္ဂလာ',cta:'မင်းရဲ့ မီးထွန်းဆုကော? 👇',acc:'#8E24AA',ink:'#3A1F6E',part:'lights',scene:FV.scenes.thadingyut,corner:'oil_lamp',
+  titles:['ဆီမီးလေး ✨','မီးပုံးလှလှ 🏮','ကန်တော့ခံ ကံကောင်းရှင် 🙏','လမင်းလေး 🌕','ကြယ်မီးအိမ် ⭐','အလင်းဆောင်သူ 💡'],
+  bless:['အိမ်ထဲကို အလင်းနဲ့ ကံကောင်းတွေ ဝင်လာမယ် ✨','ကန်တော့တဲ့သူတိုင်းဆီက ဆုမင်္ဂလာ ရမယ် 🙏','အလုပ်ကိစ္စတွေ လင်းလင်းချင်းချင်း ဖြစ်မယ် 💡','ချစ်ရသူနဲ့ အတူ မီးထွန်းရမယ် 💕','ငွေကြေး ထိန်ထိန်လင်းမယ် 💰','စိတ်အေးချမ်းမှု ရမယ် 🌕'],
+  greet:['မင်္ဂလာ သီတင်းကျွတ်ပါ 🏮','မီးထွန်းပွဲ ပျော်ရွှင်ပါစေ ✨']},
+ {id:'tazaungdaing',my:'တန်ဆောင်တိုင်',e:'🎈',tag:'#BloomTazaungdaing',end:[10,30],head:'တန်ဆောင်တိုင် ဆုတောင်း မီးပုံးပျံ',cta:'မင်းရဲ့ မီးပုံးပျံ ဆုကော? 👇',acc:'#D84315',ink:'#1A237E',part:'rise',scene:FV.scenes.tazaungdaing,corner:'fire_balloon',
+  titles:['ကံကောင်း မီးပုံးပျံ 🎈','ကြယ်ဖောက် မီးပုံး 🎆','လမင်း ဆုတောင်းရှင် 🌕','မသိုးသင်္ကန်း ရက်သူ 🧵','တောင်ကြီးမီးပုံး ချန်ပီယံ 🏆','ညမီးရှူး ပန်းချီဆရာ ✨'],
+  bless:['ဆုတောင်းတိုင်း မီးပုံးလို မြင့်မြင့်တက်မယ် 🎈','လိုချင်တာတွေ ကောင်းကင်ကနေ ကြွေကျလာမယ် ✨','ဒီနှစ်ကုန်မှာ အိပ်မက်တစ်ခု ပြည့်မယ် 🌕','ချစ်သူနဲ့ မီးပုံးအတူ လွှတ်ရမယ် 💕','ကံတရားက မီးပန်းလို ပေါက်ကွဲမယ် 🎆','ခရီးဝေးကနေ သတင်းကောင်း ရမယ် ✈️'],
+  greet:['မင်္ဂလာ တန်ဆောင်တိုင်ပါ 🎈','မီးပုံးပျံ လွှတ်ပွဲ သွားကြမလား 🎆','ဆုတောင်းတိုင်း ပြည့်ပါစေ 🌕✨']},
+];
+const TODAY = new Date();
+function yearFor(f) { const m = TODAY.getMonth(), d = TODAY.getDate(); return (m < f.end[0] || (m == f.end[0] && d <= f.end[1])) ? TODAY.getFullYear() : TODAY.getFullYear() + 1; }
+function upcoming() { const m = TODAY.getMonth(), d = TODAY.getDate(); return FEST.find(f => m < f.end[0] || (m == f.end[0] && d <= f.end[1])) || FEST[0]; }
+let fest = upcoming();
+
+/* ---------- wallpapers ---------- */
+const S = Object.fromEntries(Scenes.list.map(s => [s.id, s]));
+function petals(c, st, x, y, r, col, cen) {
+  c.save(); c.translate(x, y); const Rt = d => c.rotate(d * Math.PI / 180);
+  const ov = (a, b, rx, ry) => { c.beginPath(); c.ellipse(a, b, rx, ry, 0, 0, 7); c.fill(); };
+  c.fillStyle = col;
+  if (st == 0) { for (let i = 0; i < 5; i++) { ov(0, -.51 * r, .42 * r, .49 * r); Rt(72); } }
+  else { for (let i = 0; i < 14; i++) { ov(0, -.55 * r, .14 * r, .45 * r); Rt(360 / 14); } }
+  c.fillStyle = cen; c.beginPath(); c.arc(0, 0, (st ? .3 : .2) * r, 0, 7); c.fill(); c.restore();
+}
+function flowerWall(top, bot, st, cols, cen, seed) {
+  return (c, w, h) => { const u = w / 360, g = c.createLinearGradient(0, 0, w * .3, h); g.addColorStop(0, top); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const r = R(seed), cell = 110 * u; for (let y = -20 * u; y < h + cell; y += cell * .8) for (let x = -20 * u; x < w + cell; x += cell) if (r() < .65) { c.globalAlpha = .6 + r() * .4; petals(c, st, x + (r() - .5) * cell * .7, y + (r() - .5) * cell * .7, (20 + r() * 30) * u, cols[Math.floor(r() * cols.length)], cen); c.globalAlpha = 1; } };
+}
+function padaukSky(c, w, h) { const u = w / 360, g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#FFF3C4'); g.addColorStop(1, '#7FD3F7'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const r = R(5); for (let y = -20 * u; y < h + 60 * u; y += 85 * u) for (let x = -20 * u; x < w + 60 * u; x += 95 * u) if (r() < .7) TG.padaukCluster(c, x + r() * 50 * u, y + r() * 50 * u, (22 + r() * 22) * u, (x + y) | 0);
+  for (let i = 0; i < 30; i++) TG.drop(c, r() * w, r() * h, (2 + r() * 4) * u, 'rgba(255,255,255,.8)'); }
+const WALLS = {
+  festival: [
+    { name: 'တန်ဆောင်တိုင် 🎈', text: '#FFE7C2', draw: FV.scenes.tazaungdaing },
+    { name: 'သီတင်းကျွတ် 🏮', text: '#FFF3D6', draw: FV.scenes.thadingyut },
+    { name: 'သင်္ကြန် 💦', text: '#0D47A1', draw: TG.scene },
+    { name: 'ပိတောက် 🌼', text: '#5D3A00', draw: padaukSky },
+    { name: 'ကဆုန် 🌳', text: '#5D4037', draw: FV.scenes.kason },
+    { name: 'ဝါဆို 🌼', text: '#1F3A2B', draw: FV.scenes.waso },
+    { name: 'ထမနဲ 🍚', text: '#FFE0B2', draw: FV.scenes.htamane },
+  ],
+  city: Scenes.list.map(s => ({ name: s.name + ' · ' + s.my, text: s.text, draw: (c, w, h) => s.draw(c, w, h) })),
+  flower: [
+    { name: 'Sakura Blush', text: '#6B2C45', draw: flowerWall('#FFF0F5', '#F9C6D6', 0, ['#F48FB1', '#F8BBD0', '#FFFFFF', '#F06292'], '#FFE082', 3) },
+    { name: 'Sunflower', text: '#5A3E00', draw: flowerWall('#FFF8E1', '#FFD54F', 1, ['#FFC107', '#FFB300', '#FFD740'], '#6D4C41', 4) },
+    { name: 'Mint Daisy', text: '#1E4D3B', draw: flowerWall('#EFFBF5', '#A8E6CF', 1, ['#FFFFFF', '#F1F8E9'], '#FFD54F', 5) },
+    { name: 'Midnight Rose', text: '#FBE9EF', draw: flowerWall('#1A1024', '#3B1734', 0, ['#C2185B', '#E91E63', '#F06292'], '#FFCDD2', 6) },
+  ],
+};
+const CATS = [['festival', '🎉 ပွဲတော်များ'], ['city', 'မြန်မာမြို့များ'], ['flower', 'ပန်း']];
+const myDays = ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ'];
+const myMon = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'ဩဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
+function clock(c, w, h, col) { const d = new Date(), t = (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0');
+  c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = w * .02;
+  c.font = `${w * .05}px ${FONT}`; c.fillText(`${myDays[d.getDay()]}၊ ${myMon[d.getMonth()]} ${my(d.getDate())}`, w / 2, h * .085);
+  c.font = `300 ${w * .2}px Nunito,sans-serif`; c.fillText(my(t), w / 2, h * .085 + w * .22); c.shadowBlur = 0; }
+let cat = 'festival';
+function renderHome() {
+  const cats = document.getElementById('cats'); cats.innerHTML = '';
+  CATS.forEach(([id, label]) => { const b = document.createElement('button'); b.className = 'chip' + (id == cat ? ' on' : ''); b.textContent = label; b.onclick = () => { cat = id; renderHome(); }; cats.appendChild(b); });
+  const grid = document.getElementById('grid'); grid.innerHTML = '';
+  WALLS[cat].forEach(wp => { const b = document.createElement('button'); b.className = 'card'; const cv = document.createElement('canvas'); const sp = document.createElement('span'); sp.textContent = wp.name; b.append(cv, sp); grid.appendChild(b);
+    requestAnimationFrame(() => { const w = cv.clientWidth || 140, h = w * 19.5 / 9; cv.width = w * dpr; cv.height = h * dpr; const c = cv.getContext('2d'); c.scale(dpr, dpr); wp.draw(c, w, h); clock(c, w, h, wp.text); }); });
+}
+const bn = document.getElementById('toFortune'); bn.innerHTML = `${fest.e} ${fest.my} ရောက်တော့မယ် — ကိုယ့်ကံကြမ္မာကတ် ကြည့်မယ်<br>နာမည်ရိုက်ပြီး TikTok မှာ ${fest.tag} နဲ့ share`;
+bn.onclick = () => { fest = upcoming(); go('fortune'); };
+
+/* ---------- fortune ---------- */
+const CO = [["အဝါ", "#FFC400"], ["အပြာ", "#29B6F6"], ["အနီ", "#E53935"], ["အစိမ်း", "#43A047"], ["ပန်းရောင်", "#EC407A"], ["ခရမ်း", "#8E24AA"]];
+const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.codePointAt(0)) | 0; return h; };
+function tell(name) { const y = yearFor(fest), r = R(hash(name.trim().toLowerCase() + fest.id + y)), co = CO[Math.floor(r() * CO.length)]; return { name: name.trim(), year: y, co, ch: fest.titles[Math.floor(r() * fest.titles.length)], fo: fest.bless[Math.floor(r() * fest.bless.length)], num: 1 + Math.floor(r() * 9) }; }
+const fc = document.getElementById('fcard'); let fbg = null, fbgId = '', F = null, t0 = 0, raf = 0;
+const ap = (t, s, d) => Math.min(1, Math.max(0, (t - s) / d)), eo = x => 1 - (1 - x) ** 3, pop = x => x < .7 ? eo(x / .7) * 1.15 : 1.15 - .15 * ((x - .7) / .3);
+function txt(c, s, x, y, size, col, a, bold) { if (a <= 0) return; c.globalAlpha = a; c.fillStyle = col; c.font = `${bold ? '700 ' : ''}${size}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y); c.globalAlpha = 1; }
+function drawFortune(t) {
+  const w = fc.clientWidth || 280, h = w * 16 / 9;
+  if (fc.width != Math.round(w * dpr)) { fc.width = w * dpr; fc.height = h * dpr; fbg = null; }
+  if (!fbg || fbgId != fest.id) { fbg = document.createElement('canvas'); fbg.width = w * dpr; fbg.height = h * dpr; const b = fbg.getContext('2d'); b.scale(dpr, dpr); fest.scene(b, w, h); fbgId = fest.id; }
+  const c = fc.getContext('2d'), u = w / 360; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.drawImage(fbg, 0, 0, w, h);
+  if (fest.part == 'thingyan') { const r = R(7); for (let i = 0; i < 28; i++) { const x0 = r() * w, sp = (.06 + r() * .1) * h, st = r() * h, y = ((st + t * sp) % (h * 1.1)) - h * .05, sw = Math.sin((t + i) * 1.7) * 8 * u; if (i % 3 == 0) TG.padaukCluster(c, x0 + sw, y, 9 * u, i); else TG.drop(c, x0 + sw, y, (2.5 + i % 4) * u, 'rgba(255,255,255,.82)'); } } else FV.particles(c, fest.part, w, h, t);
+  const pa = eo(ap(t, .5, .7));
+  if (pa > 0) { c.save(); c.translate(0, (1 - pa) * h * .5); c.globalAlpha = pa * .93; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(w * .07, h * .22, w * .86, h * .58, 26 * u); c.fill(); c.globalAlpha = pa; c.strokeStyle = '#FFC400'; c.lineWidth = 3 * u; c.stroke(); c.globalAlpha = 1;
+    [[w * .07 + 8 * u, h * .22 + 6 * u, 3], [w * .93 - 8 * u, h * .8 - 6 * u, 9]].forEach(([cx, cy, sd]) => { if (!fest.corner) TG.padaukCluster(c, cx, cy, 20 * u, sd); else { c.save(); c.translate(cx - 26 * u, cy - 26 * u); FV.emoji[fest.corner](c, 52 * u); c.restore(); } });
+    txt(c, my(F.year) + ' ' + fest.head, w / 2, h * .28, 17 * u, fest.acc, ap(t, .9, .4), 1);
+    let a = ap(t, 1.3, .5); if (a > 0) { c.save(); const s = pop(a); c.translate(w / 2, h * .36); c.scale(s, s); txt(c, F.name, 0, 0, 32 * u, fest.ink, a, 1); c.restore(); }
+    a = ap(t, 2.1, .5); if (a > 0) { if (a < 1 && fest.part == 'thingyan') TG.splash(c, w / 2, h * .47, 60 * u * a, 4); c.save(); const s = pop(a); c.translate(w / 2, h * .45); c.scale(s, s); txt(c, 'မင်းက…', 0, -h * .035, 14 * u, '#6D4C41', a); txt(c, F.ch, 0, h * .01, 22 * u, fest.acc, a, 1); c.restore(); }
+    txt(c, F.fo, w / 2, h * .56, 15 * u, '#263238', ap(t, 3, .5));
+    a = ap(t, 3.8, .5); if (a > 0) { c.globalAlpha = a; c.fillStyle = F.co[1]; c.beginPath(); c.arc(w * .17, h * .655, 9 * u, 0, 7); c.fill(); c.globalAlpha = 1; txt(c, 'ကံကောင်းစေမယ့်အရောင် · ' + F.co[0], w * .55, h * .655, 13 * u, '#37474F', a); txt(c, 'ကံကောင်းဂဏန်း · ' + my(F.num), w / 2, h * .71, 15 * u, '#37474F', a, 1); }
+    c.restore(); }
+  const ca = ap(t, 4.6, .5); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 6 * u;
+  if (ca > 0) { c.save(); const s = pop(ca); c.translate(w / 2, h * .85); c.scale(s, s); txt(c, fest.cta, 0, 0, 19 * u, '#fff', ca, 1); c.restore(); }
+  txt(c, fest.tag, w / 2, h * .92, 20 * u, '#fff', 1, 1); txt(c, 'Bloom Keyboard', w / 2, h * .955, 12 * u, '#fff', 1); c.shadowBlur = 0;
+}
+function loop() { const t = (performance.now() - t0) / 1000; drawFortune(t); if (t < 12 && view == 'fortune') raf = requestAnimationFrame(loop); }
+function renderFestChips() { const box = document.getElementById('fchips'); box.innerHTML = ''; FEST.forEach(f => { const b = document.createElement('button'); b.className = 'chip' + (f === fest ? ' on' : ''); b.textContent = f.e + ' ' + f.my; b.onclick = () => { fest = f; renderFestChips(); startFortune(); }; box.appendChild(b); });
+  document.getElementById('ftitle').textContent = fest.e + ' ' + fest.my; document.getElementById('ftag').textContent = fest.tag; }
+function startFortune() { const v = document.getElementById('nm').value, e = document.getElementById('err');
+  if (!v.trim()) { e.textContent = 'နာမည် အရင်ရိုက်ထည့်ပါ'; return; } e.textContent = '';
+  F = tell(v); t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  document.getElementById('cap').textContent = `ငါ့ရဲ့ ${my(F.year)} ${fest.my} — ${F.ch} ${fest.e}\n${fest.cta}\n${fest.tag} #BloomFestival #${fest.my} #Myanmar #BloomKeyboard`; }
+document.getElementById('go').onclick = startFortune;
+document.getElementById('replay').onclick = startFortune;
+document.getElementById('nm').addEventListener('input', () => document.getElementById('err').textContent = '');
+document.getElementById('nm').addEventListener('keydown', e => { if (e.key == 'Enter') startFortune(); });
+document.getElementById('tt').onclick = () => { document.getElementById('ttnote').textContent = 'App ထဲမှာဆိုရင် ၇.၅ စက္ကန့် video လုပ်ပြီး TikTok ကို တန်းဖွင့်ပေးပါတယ်။ Caption ကိုလည်း copy ကူးပေးထားပါတယ်။'; };
+document.getElementById('copy').onclick = async e => { const t = document.getElementById('cap').textContent; try { await navigator.clipboard.writeText(t); e.target.textContent = 'Copy ကူးပြီးပါပြီ ✓'; } catch (_) { const r = document.createRange(); r.selectNodeContents(document.getElementById('cap')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); e.target.textContent = 'စာသားကို ရွေးထားပါတယ်၊ copy ကူးပါ'; } setTimeout(() => e.target.textContent = 'Caption copy ကူးမယ်', 2500); };
+
+/* ---------- keyboard ---------- */
+const KTH = [
+  { id: 'tazaungdaing', name: '🎈 တန်ဆောင်တိုင်', draw: FV.scenes.tazaungdaing, crop: [.25, .75], key: 'rgba(255,255,255,.16)', spec: 'rgba(255,255,255,.1)', text: '#FFE7C2', acc: '#E53935', accT: '#fff' },
+  { id: 'thadingyut', name: '🏮 သီတင်းကျွတ်', draw: FV.scenes.thadingyut, crop: [.45, .95], key: 'rgba(255,255,255,.15)', spec: 'rgba(255,255,255,.09)', text: '#FFF3D6', acc: '#FFB300', accT: '#2A1B5C' },
+  { id: 'kason', name: '🌳 ကဆုန်', draw: FV.scenes.kason, crop: [.3, .85], key: 'rgba(255,255,255,.55)', spec: 'rgba(255,255,255,.4)', text: '#4E342E', acc: '#2E7D32', accT: '#fff' },
+  { id: 'waso', name: '🌼 ဝါဆို', draw: FV.scenes.waso, crop: [.5, .95], key: 'rgba(255,255,255,.5)', spec: 'rgba(255,255,255,.35)', text: '#1F3A2B', acc: '#E8892B', accT: '#fff' },
+  { id: 'htamane', name: '🍚 ထမနဲ', draw: FV.scenes.htamane, crop: [.45, .95], key: 'rgba(255,255,255,.16)', spec: 'rgba(255,255,255,.1)', text: '#FFE0B2', acc: '#FF7A1A', accT: '#fff' },
+  { id: 'thingyan', name: '💦 သင်္ကြန်', draw: TG.scene, crop: [.36, .86], key: 'rgba(255,255,255,.6)', spec: 'rgba(255,255,255,.42)', text: '#0D47A1', acc: '#E53935', accT: '#fff' },
+  { id: 'yangon', name: 'ရွှေတိဂုံ', draw: S.yangon.draw, crop: [.3, .86], key: 'rgba(255,255,255,.18)', spec: 'rgba(255,255,255,.12)', text: '#FFF4D6', acc: '#E8A33D', accT: '#3B2140' },
+  { id: 'bagan', name: 'ပုဂံ', draw: S.bagan.draw, crop: [.2, .9], key: 'rgba(255,255,255,.55)', spec: 'rgba(255,255,255,.4)', text: '#5A2E1E', acc: '#D84315', accT: '#fff' },
+  { id: 'mandalay', name: 'မန္တလေး', draw: S.mandalay.draw, crop: [.36, .82], key: 'rgba(255,255,255,.16)', spec: 'rgba(255,255,255,.1)', text: '#FFE7C2', acc: '#B23A3A', accT: '#fff' },
+  { id: 'inle', name: 'အင်းလေး', draw: S.inle.draw, crop: [.4, .84], key: 'rgba(255,255,255,.5)', spec: 'rgba(255,255,255,.35)', text: '#14425A', acc: '#3A86A8', accT: '#fff' },
+  { id: 'sule', name: 'ရန်ကုန်ည', draw: S.sule.draw, crop: [.4, .9], key: 'rgba(255,255,255,.14)', spec: 'rgba(255,255,255,.09)', text: '#FFE9B0', acc: '#FFC14D', accT: '#151633' },
+];
+let th = KTH[0], lang = 'my', shift = false, text = '', pending = '', trailE = false, pressed = null, boxes = [];
+const kb = document.getElementById('kb'), field = document.getElementById('field');
+const E = 'ေ', RA = 'ြ', isCons = c => (c >= 'က' && c <= 'အ') || c == 'ဿ', isMed = c => c >= 'ျ' && c <= 'ှ', isMark = c => /\p{M}/u.test(c);
+const K = s => ({ t: 'c', o: s, l: (s.length == 1 && isMark(s)) ? '◌' + s : s, w: 1 });
+const row = s => [...s].map(K), sp = (t, l, w) => ({ t, l, w });
+function layout() {
+  if (lang == 'my') {
+    const r = !shift ? [row("၁၂၃၄၅၆၇၈၉၀"), row("ဆတနမအပကငသစဟ"), row("ေျိ်ါ့ြုူး"), [sp('shift', '⇧', 1), ...row("ဖထခလဘညာယရ"), sp('del', '⌫', 1)]]
+      : [row("ဋဌဍဎဏဠဣဤဥဦ"), row("ဈဝဧ၎ဩဪဒဓဂဃဿ"), row("ဗှီ္ွံဲဇဉ၏"), [sp('shift', '⇧', 1), ...row("၌၍?!()-\"'"), sp('del', '⌫', 1)]];
+    r.push([sp('emo', '😊', 1.5), sp('lang', '🌐', 1), K('၊'), sp('space', 'မြန်မာ', 4.5), K('။'), sp('enter', 'ပို့', 2)]); return r; }
+  const c = s => shift ? s.toUpperCase() : s;
+  return [row(c("qwertyuiop")), row(c("asdfghjkl")), [sp('shift', '⇧', 1.5), ...row(c("zxcvbnm")), sp('del', '⌫', 1.5)], [sp('emo', '😊', 1.5), sp('lang', '🌐', 1), K(','), sp('space', 'English', 4), K('.'), sp('enter', 'Send', 1.5)]];
+}
+const bgCache = {};
+function kbBg(w, h) { const k = th.id + w + 'x' + h; if (bgCache[k]) return bgCache[k]; const o = document.createElement('canvas'); o.width = w * dpr; o.height = h * dpr; const c = o.getContext('2d'); c.scale(dpr, dpr); const full = h / (th.crop[1] - th.crop[0]); c.translate(0, -th.crop[0] * full); th.draw(c, w, full); return bgCache[k] = o; }
+function drawKb() {
+  const W = kb.clientWidth || 310, L = layout(), rh = L.length >= 5 ? 44 : 50, H = rh * L.length + 6;
+  if (kb.width != Math.round(W * dpr) || kb.height != Math.round(H * dpr)) { kb.width = W * dpr; kb.height = H * dpr; kb.style.height = H + 'px'; }
+  const c = kb.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.drawImage(kbBg(W, H), 0, 0, W, H);
+  const max = Math.max(...L.map(r => r.reduce((a, k) => a + k.w, 0))), u = W / max; boxes = []; let y = 3;
+  L.forEach(r => { const units = r.reduce((a, k) => a + k.w, 0); let x = (W - units * u) / 2; r.forEach((k, i) => { const w = k.w * u; boxes.push({ k, x0: i == 0 ? 0 : x, x1: i == r.length - 1 ? W : x + w, y0: y, y1: y + rh, f: [x + 2, y + 3, w - 4, rh - 6] }); x += w; }); y += rh; });
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  boxes.forEach(b => { const k = b.k, f = b.f, acc = k.t == 'enter' || (k.t == 'shift' && shift), spc = k.t != 'c' && k.t != 'space';
+    c.fillStyle = 'rgba(0,0,0,.14)'; c.beginPath(); c.roundRect(f[0], f[1] + 1.5, f[2], f[3], 7); c.fill();
+    c.fillStyle = acc ? th.acc : spc ? th.spec : th.key; c.beginPath(); c.roundRect(...f, 7); c.fill();
+    if (pressed === b) { c.fillStyle = th.acc; c.globalAlpha = .45; c.beginPath(); c.roundRect(...f, 7); c.fill(); c.globalAlpha = 1; }
+    const single = [...k.l].length <= 2 && k.t == 'c'; let size = k.t == 'space' ? 12 : single ? (lang == 'my' ? 17 : 19) : 14;
+    c.font = `${size}px ${FONT}`; const m = c.measureText(k.l).width; if (m > f[2] * .86) c.font = `${size * f[2] * .86 / m}px ${FONT}`;
+    c.fillStyle = acc ? th.accT : th.text; c.globalAlpha = k.t == 'space' ? .65 : 1; c.fillText(k.l, f[0] + f[2] / 2, f[1] + f[3] / 2 + 1); c.globalAlpha = 1; });
+  if (pressed && pressed.k.t == 'c') { const f = pressed.f, w = Math.max(f[2] * 1.4, 40), h = f[3] * 1.2, l = Math.min(Math.max(f[0] + f[2] / 2 - w / 2, 2), W - w - 2), t = Math.max(f[1] - h - 3, 0);
+    c.fillStyle = th.acc; c.beginPath(); c.roundRect(l, t, w, h, 8); c.fill(); c.fillStyle = th.accT; c.font = `26px ${FONT}`; c.fillText(pressed.k.l, l + w / 2, t + h / 2 + 1); }
+}
+function renderField() { field.innerHTML = ''; if (!text) { const p = document.createElement('span'); p.className = 'ph'; p.textContent = 'စာရိုက်ပါ…'; field.appendChild(p); } else field.append(text); const cur = document.createElement('span'); cur.className = 'cur'; field.appendChild(cur); }
+function typeMy(s) { if (s.length != 1) { pending = ''; trailE = false; text += s; return; }
+  if (s == E || (s == RA && (pending || !isCons(text.slice(-1))))) { trailE = false; text += s; pending += s; return; }
+  if (isCons(s) && pending && text.endsWith(pending)) { text = text.slice(0, -pending.length) + s + (pending.includes(RA) ? RA : '') + (pending.includes(E) ? E : ''); trailE = pending.includes(E); pending = ''; return; }
+  if (trailE && isMed(s) && text.endsWith(E)) { text = text.slice(0, -1) + s + E; return; }
+  pending = ''; trailE = false; text += s; }
+const chat = document.getElementById('chat');
+function send(node) { const d = document.createElement('div'); d.className = 'msg me' + (node ? ' img' : ''); if (node) d.appendChild(node); else d.textContent = text; chat.appendChild(d); chat.scrollTop = chat.scrollHeight; }
+function act(k) {
+  switch (k.t) {
+    case 'c': { const o = k.o == '၎' ? '၎င်း' : k.o; if (lang == 'my') typeMy(o); else text += o; if (shift) shift = false; break; }
+    case 'space': pending = ''; trailE = false; text += ' '; break;
+    case 'del': pending = ''; trailE = false; text = [...text].slice(0, -1).join(''); break;
+    case 'enter': if (text.trim()) { send(null); text = ''; } break;
+    case 'shift': shift = !shift; break;
+    case 'lang': lang = lang == 'my' ? 'en' : 'my'; shift = false; pending = ''; break;
+    case 'emo': showEmoji(true); break;
+  }
+  renderField(); drawKb();
+}
+function pos(e) { const r = kb.getBoundingClientRect(); return [(e.clientX - r.left) * (kb.width / dpr) / r.width, (e.clientY - r.top) * (kb.height / dpr) / r.height]; }
+kb.addEventListener('pointerdown', e => { const [x, y] = pos(e); pressed = boxes.find(b => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1) || null; drawKb(); });
+kb.addEventListener('pointerup', () => { const b = pressed; pressed = null; if (b) act(b.k); else drawKb(); });
+kb.addEventListener('pointerleave', () => { pressed = null; drawKb(); });
+function renderThemes() { const box = document.getElementById('themes'); box.innerHTML = ''; KTH.forEach(t => { const b = document.createElement('button'); b.className = 'chip' + (t === th ? ' on' : ''); b.textContent = t.name; b.onclick = () => { th = t; renderThemes(); drawKb(); }; box.appendChild(b); }); }
+/* emoji panel */
+const STK = [...Object.entries(TG.emoji), ...Object.entries(FV.emoji)];
+const PHR = [...upcoming().greet, ...FEST.filter(f => f !== upcoming()).flatMap(f => f.greet)];
+const UNI = '🎉 🎊 🥳 🏮 🎈 🎆 ✨ 🌕 🪔 🙏 🌳 🍃 🌼 🌧️ 🍚 🔥 💦 💧 🔫 🎶 😆 😍 🤪 😎'.split(' ');
+let etab = 0;
+function stickerCanvas(fn, size) { const cv = document.createElement('canvas'); cv.width = size * dpr; cv.height = size * dpr; const c = cv.getContext('2d'); c.scale(dpr, dpr); fn(c, size); return cv; }
+function renderEmoji() {
+  const tabs = document.getElementById('etabs'); tabs.innerHTML = '';
+  [['မြန်မာ Emoji', 0], ['🎉 ပွဲတော်', 1]].forEach(([l, i]) => { const b = document.createElement('button'); b.textContent = l; if (i == etab) b.className = 'on'; b.onclick = () => { etab = i; renderEmoji(); }; tabs.appendChild(b); });
+  const g = document.getElementById('egrid'); g.innerHTML = '';
+  if (etab == 0) STK.forEach(([n, fn]) => { const b = document.createElement('button'); b.setAttribute('aria-label', n); b.appendChild(stickerCanvas(fn, 56)); b.onclick = () => send(stickerCanvas(fn, 84)); g.appendChild(b); });
+  else { PHR.forEach(p => { const b = document.createElement('button'); b.className = 'phrase'; b.textContent = p; b.onclick = () => { text += p + ' '; renderField(); }; g.appendChild(b); });
+    UNI.forEach(u => { const b = document.createElement('button'); b.textContent = u; b.onclick = () => { text += u; renderField(); }; g.appendChild(b); }); }
+}
+function showEmoji(on) { document.getElementById('emoji').classList.toggle('on', on); kb.hidden = on; if (!on) drawKb(); }
+document.getElementById('adx').onclick = () => { document.getElementById('adbar').hidden = true; };
+document.getElementById('eabc').onclick = () => showEmoji(false);
+document.getElementById('esp').onclick = () => { text += ' '; renderField(); };
+document.getElementById('edel').onclick = () => { text = [...text].slice(0, -1).join(''); renderField(); };
+
+/* ---------- Zawgyi ⇄ Unicode (Rabbit rules; the app uses Google's trained detector, this page a simple check) ---------- */
+const RABBIT = {"zg2uni": [{"from": "([ိီွု့႕])\\1+", "to": "$1"}, {"from": "​", "to": ""}, {"from": "ွြ", "to": "ႊ"}, {"from": "(ွ|ႇ)", "to": "ှ"}, {"from": "ြ", "to": "ွ"}, {"from": "(ျ|ၾ|ၿ|ႀ|ႁ|ႂ|ႃ|ႄ)", "to": "ြ"}, {"from": "(်|ၽ)", "to": "ျ"}, {"from": "္", "to": "်"}, {"from": "(ၦ|ၧ)", "to": "္ဆ"}, {"from": "ၪ", "to": "ဉ"}, {"from": "ၫ", "to": "ည"}, {"from": "ၬ", "to": "္ဋ"}, {"from": "ၭ", "to": "္ဌ"}, {"from": "ၮ", "to": "ဍ္ဍ"}, {"from": "ၯ", "to": "ဍ္ဎ"}, {"from": "ၰ", "to": "္ဏ"}, {"from": "(ၱ|ၲ)", "to": "္တ"}, {"from": "ၠ", "to": "္က"}, {"from": "ၡ", "to": "္ခ"}, {"from": "ၢ", "to": "္ဂ"}, {"from": "ၣ", "to": "္ဃ"}, {"from": "ၥ", "to": "္စ"}, {"from": "ၨ", "to": "္ဇ"}, {"from": "ၩ", "to": "္ဈ"}, {"from": "(ၳ|ၴ)", "to": "္ထ"}, {"from": "ၵ", "to": "္ဒ"}, {"from": "ၶ", "to": "္ဓ"}, {"from": "ၷ", "to": "္န"}, {"from": "ၸ", "to": "္ပ"}, {"from": "ၹ", "to": "္ဖ"}, {"from": "ၺ", "to": "္ဗ"}, {"from": "ၼ", "to": "္မ"}, {"from": "ႅ", "to": "္လ"}, {"from": "ဳ", "to": "ု"}, {"from": "ဴ", "to": "ူ"}, {"from": "ဿ", "to": "ူ"}, {"from": "ႆ", "to": "ဿ"}, {"from": "ံႈ", "to": "ႈံ"}, {"from": "ႈ", "to": "ှု"}, {"from": "ႉ", "to": "ှူ"}, {"from": "ႊ", "to": "ွှ"}, {"from": "ျၤ", "to": "ၤျ"}, {"from": "ြ([က-အ])([ၤႋႍ])", "to": "$1ြ$2"}, {"from": "(ေ)?([က-အ၀-၉])(ြ)?ၤ", "to": "င်္$1$2$3"}, {"from": "(ေ)?([က-အ])(ျ|ြ)?ႋ", "to": "င်္$1$2$3ိ"}, {"from": "(ေ)?([က-အ])(ျ)?ႌ", "to": "င်္$1$2$3ီ"}, {"from": "(ေ)?([က-အ])([ျြ])?ႍ", "to": "င်္$1$2$3ံ"}, {"from": "ႎ", "to": "ိံ"}, {"from": "ႏ", "to": "န"}, {"from": "႐", "to": "ရ"}, {"from": "႑", "to": "ဏ္ဍ"}, {"from": "႒", "to": "ဋ္ဌ"}, {"from": "မာ(ၻ|႓)", "to": "မ္ဘာ"}, {"from": "(ၻ|႓)", "to": "္ဘ"}, {"from": "(႔|႕)", "to": "့"}, {"from": "([က-အ])့ဲ", "to": "$1ဲ့"}, {"from": "႖", "to": "္တွ"}, {"from": "႗", "to": "ဋ္ဋ"}, {"from": "ြ([က-အ])([က-အ])?", "to": "$1ြ$2"}, {"from": "([က-အ])ြ်", "to": "ြ$1်"}, {"from": "၇(?=[ာ-ူဲံ-းွး])", "to": "ရ"}, {"from": "ေ၇", "to": "ေရ"}, {"from": "၀(ီ|ု|ို|ူ|ံ|ွ|ှ)", "to": "ဝ$1"}, {"from": "([^၀၁၂၃၄၅၆၇၈၉])၀ါ", "to": "$1ဝါ"}, {"from": "([၀၁၂၃၄၅၆၇၈၉])၀ါ(?!း)", "to": "$1ဝါ"}, {"from": "^၀(?=ါ)", "to": "ဝ"}, {"from": "၀ိ(?! ?/)", "to": "ဝိ"}, {"from": "([^၀-၉])၀([^၀-၉ ]|[၊။])", "to": "$1ဝ$2"}, {"from": "([^၀-၉])၀(?=[\\f\\n\\r])", "to": "$1ဝ"}, {"from": "([^၀-၉])၀$", "to": "$1ဝ"}, {"from": "ေ([က-အဿ])(ှ)?(ျ)?", "to": "$1$2$3ေ"}, {"from": "([က-အ])ေ([ျြွှ]+)", "to": "$1$2ေ"}, {"from": "ဲွ", "to": "ွဲ"}, {"from": "([ိီ])ျ", "to": "ျ$1"}, {"from": "ွျ", "to": "ျွ"}, {"from": "့်", "to": "့်"}, {"from": "ု(ိ|ီ|ံ|့)ု", "to": "ု$1"}, {"from": "(ု|ူ)(ိ|ီ)", "to": "$2$1"}, {"from": "(ှ)(ျ|ြ)", "to": "$2$1"}, {"from": "ဥ(?=[့]?[်ာ])", "to": "ဉ"}, {"from": "ဦ", "to": "ဦ"}, {"from": "စျ", "to": "ဈ"}, {"from": "ံ(ု|ူ)", "to": "$1ံ"}, {"from": "ေ့ှ", "to": "ှေ့"}, {"from": "ေှာ", "to": "ှော"}, {"from": "ၚ", "to": "ါ်"}, {"from": "ေျှ", "to": "ျှေ"}, {"from": "(ိ|ီ)(ွ|ှ)", "to": "$2$1"}, {"from": "ာ္([က-အ])", "to": "္$1ာ"}, {"from": "္ြ်္([က-အ])", "to": "်္$1ြ"}, {"from": "ြ္([က-အ])", "to": "္$1ြ"}, {"from": "ံ္([က-အ])", "to": "္$1ံ"}, {"from": "၎", "to": "၎င်း"}, {"from": "၀(ါ|ာ|ံ)", "to": "ဝ$1"}, {"from": "ဥ္", "to": "ဉ္"}, {"from": "([က-အ])ြေွ", "to": "$1ြွေ"}, {"from": "([က-အ])ျေွ(ှ)?", "to": "$1ျွ$2ေ"}, {"from": "([က-အ])ွေျ", "to": "$1ျွေ"}, {"from": "([က-အ])ေ(္[က-အ]ွ?)", "to": "$1$2ေ"}, {"from": "း်", "to": "်း"}, {"from": "ိ်|်ိ", "to": "ိ"}, {"from": "ို်", "to": "ို"}, {"from": " ့", "to": "့"}, {"from": "့ံ", "to": "ံ့"}, {"from": "[ိ]+", "to": "ိ"}, {"from": "[်]+", "to": "်"}, {"from": "[ွ]+", "to": "ွ"}, {"from": "[့]+", "to": "့"}, {"from": "[ီ]+", "to": "ီ"}, {"from": "ိီ|ီိ", "to": "ီ"}, {"from": "ုိ", "to": "ို"}, {"from": "့့", "to": "့"}, {"from": "ဲဲ", "to": "ဲ"}, {"from": "၄င်း", "to": "၎င်း"}, {"from": "([ိီ])္([က-အ])", "to": "္$2$1"}, {"from": "(ြေ)္([က-အ])", "to": "္$2$1"}, {"from": "ံွ", "to": "ွံ"}, {"from": "၇((?=[က-အ]်)|(?=[ာ-ူဲံ-းွှ]))", "to": "ရ"}], "uni2zg": [{"from": "င်္", "to": "ၤ"}, {"from": "္တွ", "to": "႖"}, {"from": "ါ်", "to": "ၚ"}, {"from": "ိံ", "to": "ႎ"}, {"from": "၎င်း", "to": "၎"}, {"from": "[ဥဉ](?=္)", "to": "ၪ"}, {"from": "ဉ(?=[ုူ])", "to": "ဥ"}, {"from": "[ဥဉ](?=[့]?[်])", "to": "ဥ"}, {"from": "ည(?=[္ွ])", "to": "ၫ"}, {"from": "(္[က-အ])(ိ){0,1}ု", "to": "$1$2ဳ"}, {"from": "(္[က-အ])ူ", "to": "$1ဴ"}, {"from": "န(?=[ိီု်]?[ူွှု္])", "to": "ႏ"}, {"from": "န(?=်ု )", "to": "ႏ"}, {"from": "နြ", "to": "ႏြ"}, {"from": "္က", "to": "ၠ"}, {"from": "္ခ", "to": "ၡ"}, {"from": "္ဂ", "to": "ၢ"}, {"from": "္ဃ", "to": "ၣ"}, {"from": "္စ", "to": "ၥ"}, {"from": "္ဆ", "to": "ၦ"}, {"from": "္ဇ", "to": "ၨ"}, {"from": "္ဈ", "to": "ၩ"}, {"from": "္ဋ", "to": "ၬ"}, {"from": "ဋ္ဌ", "to": "႒"}, {"from": "္ဌ", "to": "ၭ"}, {"from": "ဍ္ဍ", "to": "ၮ"}, {"from": "ဍ္ဎ", "to": "ၯ"}, {"from": "္ဏ", "to": "ၰ"}, {"from": "္တ", "to": "ၱ"}, {"from": "္ထ", "to": "ၳ"}, {"from": "္ဒ", "to": "ၵ"}, {"from": "္ဓ", "to": "ၶ"}, {"from": "္[နႏ]", "to": "ၷ"}, {"from": "္ပ", "to": "ၸ"}, {"from": "္ဖ", "to": "ၹ"}, {"from": "္ဗ", "to": "ၺ"}, {"from": "္ဘ", "to": "ၻ"}, {"from": "္မ", "to": "ၼ"}, {"from": "္လ", "to": "ႅ"}, {"from": "ဿ", "to": "ႆ"}, {"from": "ွှ", "to": "ႊ"}, {"from": "(ၤ)([က-အ])([ျြ]?)ိ", "to": "$2$3ႋ"}, {"from": "(ၤ)([က-အ])([ျြ]?)ီ", "to": "$2$3ႌ"}, {"from": "(ၤ)([က-အ])([ျြ]?)ံ", "to": "$2$3ႍ"}, {"from": "(ၤ)([က-အ၀-၉])([ျြ]?)([ေ]?)", "to": "$2$3$4$1"}, {"from": "ရ(?=([ိီ]?)[ုူွႊ])", "to": "႐"}, {"from": "ဏ္ဍ", "to": "႑"}, {"from": "ဋ္ဋ", "to": "႗"}, {"from": "([က-အႏဩၪၮၯႆ႐႑႒႗႖])([ၠ-ၩၬၭၰ-ၼႅႊ])?([ျ-ှ]*)?ေ", "to": "ေ$1$2$3"}, {"from": "ြှ", "to": "ြႇ"}, {"from": "([က-အႏဩ])([ၠ-ၩၬၭၰ-ၼႅ])?(ြ)", "to": "$3$1$2"}, {"from": "်", "to": "္"}, {"from": "ျ", "to": "်"}, {"from": "ြ", "to": "ျ"}, {"from": "ွ", "to": "ြ"}, {"from": "ှ", "to": "ွ"}, {"from": "([^်ည])ွ([ိီ]?)ု", "to": "$1ႈ$2"}, {"from": "([ရ်ြႊႈ႐])([ူွ])?([ဲံ္ိီႋႌႍႎ]?)(ု)?့", "to": "$1$2$3$4႕"}, {"from": "([ုနူွ])([ဲံ္ိီႋႌႍႎ]?)့", "to": "$1$2႔"}, {"from": "([ျ])([က-အ])([ႇ]?)([ံိီႋႌႍႎ]?)ု", "to": "$1$2$3$4ဳ"}, {"from": "([ျ])([က-အ])([ႇ]?)([ံိီႋႌႍႎ]?)ူ", "to": "$1$2$3$4ဴ"}, {"from": "([်ြညဈဋဌဍဠဥ])([ွ]?)([ံိီႋႌႍႎ]?)ု", "to": "$1$2$3ဳ"}, {"from": "([်ြညဈဋဌဍဠဥ])(ွ?)([ံိီႋႌႍႎ]?)ူ", "to": "$1$2$3ဴ"}, {"from": "([ညဠဉ])ွ", "to": "$1ႇ"}, {"from": "ွူ", "to": "ႉ"}, {"from": "ျ([ကဃဆဏတထဘယလယသဟ])", "to": "ၾ$1"}, {"from": "ၾ([ကဃဆဏတထဘယလယသဟ])([ြႊ])([ဲံိီႋႌႍႎ])", "to": "ႄ$1$2$3"}, {"from": "ၾ([ကဃဆဏတထဘယလယသဟ])([ြႊ])", "to": "ႂ$1$2"}, {"from": "ၾ([ကဃဆဏတထဘယလယသဟ])([ဳဴ]?)([ဲံိီႋႌႍႎ])", "to": "ႀ$1$2$3"}, {"from": "ျ([က-အ])([ြႊ])([ဲံိီႋႌႍႎ])", "to": "ႃ$1$2$3"}, {"from": "ျ([က-အ])([ြႊ])", "to": "ႁ$1$2"}, {"from": "ျ([က-အ])([ဳဴ]?)([ဲံိီႋႌႍႎ])", "to": "ၿ$1$2$3"}, {"from": "်ွ", "to": "ွ်"}, {"from": "်([ြႊ])", "to": "$1ၽ"}, {"from": "([ဳဴ])(ံ?)႔", "to": "$1$2႕"}, {"from": "ႏၱ", "to": "ႏၲ"}, {"from": "ႏၳ", "to": "ႏၴ"}, {"from": "([က-အ])([ၻၦ])ာ", "to": "$1ာ$2"}, {"from": "ာ([ၻၦ])့", "to": "ာ$1႔"}, {"from": "၇((?=[က-အ]္)|(?=[ာ-ူဲံ-းြွ]))", "to": "ရ"}]};
+const RX = { zg2uni: RABBIT.zg2uni.map(r => [new RegExp(r.from, 'g'), r.to]), uni2zg: RABBIT.uni2zg.map(r => [new RegExp(r.from, 'g'), r.to]) };
+const conv = (k, t) => RX[k].reduce((s, [re, to]) => s.replace(re, to), t);
+function zgScore(t) {
+  const z = (t.match(/[\u105a\u1060-\u1097\u1033\u1034]|(^|[\s\u104a\u104b])\u1031[\u1000-\u1021]|\u1039(?![\u1000-\u1021])|[\u103b](?=[\u1000-\u1021])/g) || []).length;
+  const u = (t.match(/\u103e|\u1004\u103a\u1039|[\u1000-\u1021]\u103c|\u1039[\u1000-\u1021]|[\u1000-\u1021][\u103b-\u103e]*\u1031/g) || []).length;
+  return z + u == 0 ? 0 : z / (z + u);
+}
+const zin = document.getElementById('zin'), zout = document.getElementById('zout'), zstat = document.getElementById('zstat');
+function zRefresh() { const t = zin.value; if (!/[\u1000-\u109f]/.test(t)) { zstat.textContent = 'မြန်မာစာ ရိုက်ထည့်ပါ၊ ဒါမှမဟုတ် paste လုပ်ပါ'; zout.textContent = ''; return; }
+  const p = zgScore(t); zstat.textContent = p > .5 ? 'ဇော်ဂျီ ဖြစ်ပါတယ် → ယူနီကုဒ်ကို အလိုအလျောက် ပြောင်းထားပါတယ်' : 'ယူနီကုဒ် ဖြစ်ပါတယ်';
+  zout.textContent = p > .5 ? conv('zg2uni', t) : t; }
+zin.addEventListener('input', zRefresh);
+document.getElementById('z2u').onclick = () => { zout.textContent = conv('zg2uni', zin.value); };
+document.getElementById('u2z').onclick = () => { zout.textContent = conv('uni2zg', zin.value); };
+document.getElementById('zsample').onclick = () => { zin.value = conv('uni2zg', 'မင်္ဂလာ တန်ဆောင်တိုင်ပါ။ ကျွန်တော်တို့ မီးပုံးပျံ လွှတ်ပွဲ သွားကြမယ်နော်။ ဆုတောင်းတိုင်း ပြည့်ပါစေ။'); zRefresh(); };
+document.getElementById('zcopy').onclick = async e => { try { await navigator.clipboard.writeText(zout.textContent); e.target.textContent = 'Copy ကူးပြီးပါပြီ ✓'; } catch (_) { const r = document.createRange(); r.selectNodeContents(zout); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); e.target.textContent = 'စာသားကို ရွေးထားပါတယ်၊ copy ကူးပါ'; } setTimeout(() => e.target.textContent = 'Copy ကူးမယ်', 2500); };
+
+/* ---------- 📸 Filter studio ---------- */
+const fcv = document.getElementById('fcv'), fstat = document.getElementById('fstat');
+const FS = { look: FL.looks[1], fest: fest.id, stickers: new Set(['thanaka', 'padauk']), src: null, photo: null, anchors: [], drag: null, t0: 0, raf: 0 };
+function fSample() { const sp = FL.samplePhoto(540, 960); FS.src = sp.canvas; FS.anchors = sp.anchors; fBake(); fstat.textContent = 'နမူနာပုံပါ။ Sticker ကို ဆွဲရွှေ့ကြည့်ပါ။'; }
+function fBake() { FS.photo = FL.applyLook(FS.src, FS.look); FS.t0 = performance.now(); }
+function fChips(id, items, isOn, onTap) { const box = document.getElementById(id); box.innerHTML = '';
+  items.forEach(([k, label]) => { const b = document.createElement('button'); b.className = 'chip' + (isOn(k) ? ' on' : ''); b.textContent = label; b.setAttribute('aria-pressed', isOn(k)); b.onclick = () => { onTap(k); fRenderChips(); fCaption(); }; box.appendChild(b); }); }
+function fRenderChips() {
+  fChips('flooks', FL.looks.map(l => [l.id, l.name]), k => FS.look.id == k, k => { FS.look = FL.looks.find(l => l.id == k); fBake(); });
+  fChips('ffests', FEST.map(f => [f.id, f.e + ' ' + f.my]).concat([['none', 'Frame မပါ']]), k => FS.fest == k, k => FS.fest = k);
+  fChips('fstk', FL.stickers.map(s => [s.id, s.name]), k => FS.stickers.has(k), k => FS.stickers.has(k) ? FS.stickers.delete(k) : FS.stickers.add(k));
+}
+function fCaption() { const f = FEST.find(x => x.id == FS.fest);
+  const tags = ['#BloomFilter'].concat(f ? [f.tag] : [], FS.stickers.has('thanaka') ? ['#ThanakaChallenge'] : [], ['#Myanmar', '#fyp']);
+  document.getElementById('fcap').textContent = (f ? f.greet[0] + ' ' : '') + '📸 ' + tags.join(' '); }
+function fLoop(now) {
+  const r = fcv.getBoundingClientRect(), W = 360, H = 640; if (fcv.width != W) { fcv.width = W; fcv.height = H; }
+  const t = ((now - FS.t0) / 1000) % 7.5, f = FEST.find(x => x.id == FS.fest);
+  if (FS.photo) FL.render(fcv.getContext('2d'), { photo: FS.photo, anchors: FS.anchors, stickers: FS.stickers, fest: FS.fest, greet: f ? f.greet[0] : '', tag: f ? f.tag : '' }, W, H, t);
+  if (view == 'filter') FS.raf = requestAnimationFrame(fLoop);
+}
+function fToPhoto(e) { // screen → photo pixels (same cover-fit + zoom as FL.render)
+  const r = fcv.getBoundingClientRect(), x = (e.clientX - r.left) * 360 / r.width, y = (e.clientY - r.top) * 640 / r.height;
+  const t = ((performance.now() - FS.t0) / 1000) % 7.5, img = FS.photo, z = 1 + .07 * Math.min(1, t / 6), k = Math.max(360 / img.width, 640 / img.height) * z;
+  const dx = (360 - img.width * k) / 2 + Math.sin(t * .5) * 4, dy = (640 - img.height * k) / 2; return [(x - dx) / k, (y - dy) / k]; }
+fcv.addEventListener('pointerdown', e => { if (!FS.anchors.length) return; const [x, y] = fToPhoto(e);
+  FS.drag = FS.anchors.reduce((b, a) => Math.hypot((a.lx + a.rx) / 2 - x, (a.ly + a.ry) / 2 - y) < Math.hypot((b.lx + b.rx) / 2 - x, (b.ly + b.ry) / 2 - y) ? a : b);
+  FS.last = [x, y]; fcv.setPointerCapture(e.pointerId); document.getElementById('fsize').value = Math.round((FS.drag.s || 1) * 100); });
+fcv.addEventListener('pointermove', e => { if (!FS.drag) return; const [x, y] = fToPhoto(e), [lx, ly] = FS.last, a = FS.drag;
+  a.lx += x - lx; a.rx += x - lx; a.ly += y - ly; a.ry += y - ly; FS.last = [x, y]; });
+fcv.addEventListener('pointerup', () => FS.drag = null);
+document.getElementById('fsize').oninput = e => { const a = FS.drag || FS.anchors[0]; if (a) a.s = e.target.value / 100; };
+document.getElementById('fsample').onclick = fSample;
+document.getElementById('fplay').onclick = () => { FS.t0 = performance.now(); fstat.textContent = 'App ထဲမှာ ဒီ ၇ စက္ကန့် animation ကို MP4 video လုပ်ပြီး TikTok ကို တန်းဖွင့်ပေးပါတယ်။ Caption ကိုလည်း copy ကူးပေးပါတယ်။'; };
+document.getElementById('ffile').onchange = e => { const file = e.target.files[0]; if (!file) return;
+  const img = new Image(); img.onload = async () => {
+    const k = Math.min(1, 1200 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = img.width * k; cv.height = img.height * k; cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    FS.src = cv; let faces = [];
+    try { if ('FaceDetector' in window) faces = await new FaceDetector({ maxDetectedFaces: 6 }).detect(cv); } catch (_) { faces = []; }
+    FS.anchors = faces.length ? faces.map(f => { const b = f.boundingBox, y = b.y + b.height * .4; return { lx: b.x + b.width * .3, ly: y, rx: b.x + b.width * .7, ry: y, s: 1 }; })
+      : [{ lx: cv.width / 2 - cv.width * .07, ly: cv.height * .42, rx: cv.width / 2 + cv.width * .07, ry: cv.height * .42, s: 1 }];
+    fstat.textContent = faces.length ? `မျက်နှာ ${faces.length} ခု တွေ့တယ်။` : 'Sticker ကို မျက်နှာပေါ် ဆွဲတင်ပြီး အရွယ်ကို ချိန်ပါ။ (App ထဲမှာတော့ ML Kit က မျက်နှာကို အလိုအလျောက် ရှာပေးပါတယ်။)';
+    fBake(); URL.revokeObjectURL(img.src); };
+  img.src = URL.createObjectURL(file); };
+function startFilter() { if (!FS.src) fSample(); fRenderChips(); fCaption(); cancelAnimationFrame(FS.raf); FS.raf = requestAnimationFrame(fLoop); }
+
+/* ---------- 🌏 abroad ---------- */
+const AB = { c: 'th' };
+const myD = s => String(s).replace(/[0-9]/g, d => '၀၁၂၃၄၅၆၇၈၉'[d]);
+function abClock(tz) { const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const h = +p.find(x => x.type == 'hour').value, m = p.find(x => x.type == 'minute').value, per = h >= 4 && h <= 11 ? 'မနက်' : h >= 12 && h <= 15 ? 'နေ့လည်' : h >= 16 && h <= 18 ? 'ညနေ' : 'ည';
+  return per + ' ' + myD((h % 12 || 12) + ':' + m); }
+function abDiff() { const now = new Date(), off = tz => { const d = new Date(now.toLocaleString('en-US', { timeZone: tz })); return d - new Date(now.toLocaleString('en-US', { timeZone: 'UTC' })); };
+  const diff = Math.round((off(Intl.DateTimeFormat().resolvedOptions().timeZone) - off('Asia/Yangon')) / 60000); if (!diff) return 'မြန်မာနဲ့ အချိန်တူတယ်';
+  const h = Math.floor(Math.abs(diff) / 60), m = Math.abs(diff) % 60, span = [h ? myD(h) + ' နာရီ' : '', m ? myD(m) + ' မိနစ်' : ''].filter(Boolean).join(' ');
+  return 'ဒီမှာက မြန်မာထက် ' + span + (diff > 0 ? ' စောတယ်' : ' နောက်ကျတယ်'); }
+const money = v => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const kyat = v => money(Math.round(v)) + ' ကျပ်' + (v >= 1e5 ? ` (သိန်း ${money(Math.round(v / 1e4) / 10)})` : '');
+const abC = () => ABROAD.countries.find(c => c.id == AB.c);
+function abTick() { const c = abC(); document.getElementById('amm').textContent = '🇲🇲 မြန်မာ  ' + abClock('Asia/Yangon');
+  document.getElementById('aloc').textContent = c.flag + ' ဒီမှာ  ' + abClock(Intl.DateTimeFormat().resolvedOptions().timeZone); document.getElementById('adiff').textContent = abDiff(); }
+function abMoney() { const c = abC(), num = id => parseFloat(document.getElementById(id).value.replace(/,/g, '').replace(/[၀-၉]/g, d => '၀၁၂၃၄၅၆၇၈၉'.indexOf(d))) || 0;
+  const r = num('arate'), a = num('aamt'), out = document.getElementById('aout');
+  out.textContent = r <= 0 ? 'ငွေလဲနှုန်း အရင်ထည့်ပါ' : a <= 0 ? `1 ${c.sym} = ${kyat(r)}` : `${money(a)} ${c.sym} ≈ ${kyat(a * r)}\n${money(a)} ကျပ် ≈ ${money(a / r)} ${c.sym}`; }
+function abRender() {
+  const c = abC(), langs = { th: 'ထိုင်း', ms: 'မလေး', ja: 'ဂျပန်', ko: 'ကိုရီးယား', zh: 'တရုတ်', en: 'English' };
+  const box = document.getElementById('acountries'); box.innerHTML = '';
+  ABROAD.countries.forEach(x => { const b = document.createElement('button'); b.className = 'chip' + (x.id == AB.c ? ' on' : ''); b.textContent = x.flag + ' ' + x.my; b.setAttribute('aria-pressed', x.id == AB.c); b.onclick = () => { AB.c = x.id; abRender(); }; box.appendChild(b); });
+  document.getElementById('asym1').textContent = '1 ' + c.sym + ' =';
+  document.getElementById('arate').placeholder = 'ကိုယ်ပို့နေကျ ဈေး';
+  document.getElementById('aamt').placeholder = 'ပမာဏ (' + c.sym + ' ဒါမှမဟုတ် ကျပ်)';
+  document.getElementById('aem').innerHTML = `<b>🆘 ${c.my} အရေးပေါ် ဖုန်း</b>` + c.em.map(([w, n]) => `<div class="em"><span>${w}</span><b>📞 ${n}</b></div>`).join('') + '<div style="font-size:11.5px;opacity:.6">သံရုံးဖုန်းတွေက ပြောင်းတတ်လို့ မထည့်ထားပါ။</div>';
+  const ph = document.getElementById('aph'); ph.innerHTML = `<b>💬 စကားပြော (${langs[c.lang]})</b><div style="font-size:12px;opacity:.7">နှိပ်ရင် စာလုံးကြီးနဲ့ ပြပေးမယ်။ ရှေ့က လူကို ပြလို့ရတယ်။</div>`;
+  ABROAD.groups.forEach((g, gi) => { const h = document.createElement('div'); h.textContent = g; h.style.cssText = 'font-weight:700;font-size:12.5px;opacity:.65;margin-top:4px'; ph.appendChild(h);
+    ABROAD.phrases.filter(p => p.g == gi).forEach(p => { const [t, snd] = p.t[c.lang]; const b = document.createElement('button'); b.className = 'ph';
+      b.innerHTML = `<b></b><span></span>`; b.querySelector('b').textContent = t; b.querySelector('span').textContent = p.my + (snd ? ' · ' + snd : '');
+      b.onclick = () => { document.getElementById('abigt').textContent = t; document.getElementById('abigm').textContent = p.my; document.getElementById('abig').hidden = false; }; ph.appendChild(b); }); });
+  abTick(); abMoney(); }
+['arate', 'aamt'].forEach(id => document.getElementById(id).addEventListener('input', abMoney));
+document.getElementById('abigc').onclick = () => document.getElementById('abig').hidden = true;
+setInterval(() => { if (view == 'abroad') abTick(); }, 15000);
+
+/* ---------- notes + routing ---------- */
+const NOTES = {
+  home: `<h2>Wallpaper</h2><span class="tag">ပွဲတော် · မြန်မာမြို့ · ပန်း</span>
+<ul><li>ပွဲတော် ၆ ခု (တန်ဆောင်တိုင်၊ သီတင်းကျွတ်၊ သင်္ကြန်၊ ကဆုန်၊ ဝါဆို၊ ထမနဲ)၊ မြန်မာမြို့တွေနဲ့ ပန်း wallpaper တွေကို ကြည့်ပါ။ ရက်စွဲနဲ့ အချိန်ကို မြန်မာလို ပြထားပါတယ်။</li>
+<li>App ထဲမှာ wallpaper တစ်ခုကို နှိပ်ရင် editor ပွင့်ပြီး sticker နဲ့ စာ ထည့်လို့ရပါတယ်။ ပြီးရင် Save ဒါမှမဟုတ် Set လုပ်လို့ရပါတယ်။</li>
+<li>Banner က ရောက်လာမယ့် ပွဲတော်ကို အလိုအလျောက် ပြပါတယ် (အခုဆို တန်ဆောင်တိုင်)။ နှိပ်ရင် ကံကြမ္မာကတ်ကို ရောက်ပါတယ်။</li></ul>`,
+  fortune: `<h2>ပွဲတော် ကံကြမ္မာ</h2><span class="tag">#BloomFestival · TikTok trend</span>
+<ul><li>ပွဲတော်ရွေးပြီး နာမည်ရိုက်ကာ "ကြည့်မယ်" ကို နှိပ်ပါ။ ပွဲတော်အလိုက် ကြွေကျမယ့်၊ တက်လာမယ့်အရာ မတူပါဘူး: မီးပုံးပျံ၊ ဆီမီးအလင်း၊ ညောင်ရွက်၊ မိုးစက်၊ မီးပွား၊ ပိတောက်။</li>
+<li>နာမည်တူရင် ကံကြမ္မာလည်း တူပါတယ်၊ ဒါကြောင့် သူငယ်ချင်းတွေနဲ့ ယှဉ်ကြည့်လို့ရပါတယ်။</li>
+<li>App ထဲမှာဆိုရင် ဒီ animation ကို video ထုတ်ပြီး TikTok ကို တန်းဖွင့်ပေးပါတယ်။ Hashtag ပါတဲ့ caption ကိုလည်း copy ကူးပေးထားပါတယ်။</li></ul>`,
+  filter: `<h2>📸 Bloom Filter</h2><span class="tag">#BloomFilter · #ThanakaChallenge</span>
+<ul><li>မျက်နှာပေါ်ကို <b>သနပ်ခါး</b> (အရွက်ပုံနဲ့)၊ <b>ပိတောက်ပန်း</b>၊ <b>နေကာမျက်မှန်</b>၊ <b>ခေါင်းပေါင်း</b> တွေ တပ်လို့ရပါတယ်။ ပုံကို ဆွဲပြီး နေရာရွှေ့လို့ရပါတယ်။ Slider နဲ့ အရွယ်ချိန်လို့ရပါတယ်။</li>
+<li>Filter ၇ မျိုး ရှိပါတယ်: ရေကြည်၊ ပုဂံရွှေ၊ ပိတောက်၊ ရုပ်ရှင်ဟောင်း၊ ညမီး၊ အဖြူအမဲ၊ မူရင်း။ ပွဲတော် frame ၆ မျိုးမှာ ပွဲတော်အလိုက် ကြွေကျတဲ့အရာနဲ့ နှုတ်ခွန်းဆက်စကား ပါပါတယ်။</li>
+<li>"ပုံရွေးမယ်" နဲ့ ကိုယ့်ပုံကို စမ်းကြည့်လို့ရပါတယ်။ ပုံက ဒီ browser ထဲမှာပဲ ရှိနေပြီး ဘယ်ကိုမှ မပို့ပါဘူး။</li>
+<li>App ထဲမှာဆိုရင် ML Kit က မျက်နှာတိုင်းကို (၆ ယောက်အထိ) ရှာပြီး sticker တပ်ပေးပါတယ်။ ၇ စက္ကန့် MP4 video လုပ်ပြီး TikTok ကို တန်းဖွင့်ပေးပါတယ်။ Caption ကိုလည်း copy ကူးပေးပါတယ်။</li></ul>`,
+  abroad: `<h2>🌏 ပြည်ပရောက် မြန်မာများ</h2><span class="tag">ထိုင်း · မလေး · စင်ကာပူ · ဂျပန် · ကိုရီးယား · ထိုင်ဝမ် …</span>
+<ul><li>နိုင်ငံ ၁၀ ခုထဲက ရွေးလို့ရပါတယ်။ ရွေးထားတဲ့ နိုင်ငံအလိုက် စကားပြော ဘာသာ၊ ငွေကြေးနဲ့ အရေးပေါ်ဖုန်း ပြောင်းပါတယ်။</li>
+<li><b>မြန်မာစံတော်ချိန်</b>ကို ကီးဘုတ် toolbar မှာ အမြဲ ပြထားပါတယ် (🇲🇲 ည ၉:၃၀)။ အိမ်ကို ဖုန်းဆက်ဖို့ အချိန်ကြည့်ရ လွယ်ပါတယ်။</li>
+<li><b>ငွေလဲနှုန်း:</b> ကိုယ်ပို့နေကျ ဈေးကို ကိုယ်တိုင်ထည့်ပါ။ ပမာဏ ထည့်ရင် ကျပ်နဲ့ သိန်းကို တွက်ပြပါတယ်။ ကီးဘုတ်ရဲ့ 💱 မှာ ဂဏန်းနှိပ်ပြီး "5,000 ฿ ≈ … ကျပ် (သိန်း …)" လို့ chat ထဲ တန်းရိုက်ထည့်ပေးပါတယ်။</li>
+<li><b>စကားပြော ၂၄ ခွန်း</b> (ဆေးရုံ၊ ရဲ၊ လစာ၊ ခွင့်၊ အိမ်ငှား…): နှိပ်ရင် စာလုံးကြီးနဲ့ ပြပေးလို့ ရှေ့က လူကို ပြလို့ရပါတယ်။ ကီးဘုတ်ထဲမှာဆိုရင် နှိပ်လိုက်တာနဲ့ ထိုဘာသာနဲ့ ရိုက်ထည့်ပေးပါတယ်။</li>
+<li><b>အရေးပေါ်ဖုန်း:</b> နှိပ်ရင် ဖုန်းခေါ်တဲ့ app မှာ နံပါတ်ကို ထည့်ပေးပါတယ်။ ကိုယ်တိုင် ခေါ်မှ ခေါ်ပါတယ်။</li></ul>`,
+  convert: `<h2>ဇော်ဂျီ ⇄ ယူနီကုဒ်</h2><span class="tag">Rabbit + myanmar-tools</span>
+<ul><li>"ဇော်ဂျီ နမူနာစာ ထည့်မယ်" ကို နှိပ်ကြည့်ပါ။ ဇော်ဂျီစာဆိုတာကို သိပြီး ယူနီကုဒ်ကို အလိုအလျောက် ပြောင်းပေးပါတယ်။ (ဒီ browser ထဲမှာ ယူနီကုဒ်ဖောင့်နဲ့ ပြလို့ ဇော်ဂျီစာက ကွဲပြီး ပေါ်ပါမယ်။)</li>
+<li>ကီးဘုတ်ထဲမှာ: toolbar က <b>Z⇄U</b> ကို နှိပ်ရင် ရွေးထားတဲ့စာ ဒါမှမဟုတ် စာကွက်တစ်ခုလုံးကို ပြောင်းပေးပါတယ်။</li>
+<li>ဇော်ဂျီစာကို copy ကူးထားရင် ကီးဘုတ်ထိပ်မှာ "ယူနီကုဒ်နဲ့ paste မယ်" ဆိုတဲ့ ခလုတ် ပေါ်လာပါတယ်။</li>
+<li>ဘယ် app မှာမဆို စာကို ရွေးပြီး menu ထဲက "ဇော်ဂျီ ⇄ ယူနီကုဒ်" ကို နှိပ်ရင် ချက်ချင်း ပြောင်းပေးပါတယ်။</li></ul>`,
+  keyboard: `<h2>ကီးဘုတ် + မြန်မာ Emoji</h2><span class="tag">Messenger မှာ စမ်းကြည့်</span>
+<ul><li>ကီးတွေကို နှိပ်ပြီး ရိုက်ကြည့်ပါ။ ေ ကို အရင်နှိပ်ပြီးမှ က ကို နှိပ်ရင် ကေ လို့ မှန်မှန်ကန်ကန် ထွက်ပါတယ်။</li>
+<li>🌐 နဲ့ English ကို ပြောင်းလို့ရပါတယ်။ အပေါ်က chip တွေနဲ့ theme ပြောင်းလို့ရပါတယ်။</li>
+<li>ကီးဘုတ်ထိပ်က <b>Ad</b> ဘားက AdMob ကြော်ငြာနေရာပါ။ ✕ နှိပ်ရင် ၃၀ မိနစ် ပိတ်ထားပါမယ်။ Password နဲ့ ဖုန်းနံပါတ် ရိုက်တဲ့နေရာမှာ မပြပါဘူး။</li>
+<li>😊 ကို နှိပ်ပြီး မြန်မာ emoji ၂၃ ခုထဲက တစ်ခုကို ရွေးရင် ပုံအဖြစ် ချက်ချင်း ပို့ပါတယ်။ 🎉 tab မှာ ပွဲတော်တိုင်းအတွက် နှုတ်ခွန်းဆက်စကား ပါပါတယ်။</li></ul>`,
+};
+let view = 'home';
+function go(v) {
+  if (!NOTES[v]) v = 'home'; view = v;
+  ['home', 'fortune', 'keyboard', 'filter', 'abroad', 'convert'].forEach(id => { const el = document.getElementById('v-' + id); el.hidden = id != v; el.style.display = id == v ? 'flex' : 'none'; document.getElementById('t-' + id).setAttribute('aria-selected', id == v); });
+  document.getElementById('notes').innerHTML = NOTES[v];
+  if (location.hash != '#' + v) history.replaceState(null, '', '#' + v);
+  if (v == 'home') renderHome();
+  if (v == 'fortune') { renderFestChips(); startFortune(); }
+  if (v == 'filter') startFilter();
+  if (v == 'abroad') abRender();
+  if (v == 'convert' && !zin.value) document.getElementById('zsample').click();
+  if (v == 'keyboard') { renderThemes(); renderField(); renderEmoji(); requestAnimationFrame(drawKb); }
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => go(b.dataset.view));
+window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+const start = () => go(location.hash.slice(1) || 'home');
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start, start);
+})();
+</script>

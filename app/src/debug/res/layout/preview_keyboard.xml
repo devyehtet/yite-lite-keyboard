@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#EEEEEE">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView style="@style/PreviewLabel" android:text="English · Sakura · Default font" />
+        <com.bloom.keyboard.KeyboardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:bloomLayout="english"
+            app:bloomShift="true"
+            app:bloomTheme="sakura" />
+
+        <TextView style="@style/PreviewLabel" android:text="မြန်မာ · Thingyan · Padauk" />
+        <com.bloom.keyboard.KeyboardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:bloomCenter="🇲🇲 ည ၉:၃၀ · 🌏"
+            app:bloomFont="padauk"
+            app:bloomLayout="burmese"
+            app:bloomTheme="city_thingyan" />
+
+        <TextView style="@style/PreviewLabel" android:text="English · Midnight Rose · 𝓢𝓬𝓻𝓲𝓹𝓽 fancy text" />
+        <com.bloom.keyboard.KeyboardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:bloomFancy="script"
+            app:bloomLayout="english"
+            app:bloomTheme="midnight_rose" />
+
+        <TextView style="@style/PreviewLabel" android:text="မြန်မာ · Lavender · Cute font, large" />
+        <com.bloom.keyboard.KeyboardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:bloomFont="cute"
+            app:bloomFontSize="2"
+            app:bloomLayout="burmese"
+            app:bloomTheme="lavender" />
+    </LinearLayout>
+</ScrollView>

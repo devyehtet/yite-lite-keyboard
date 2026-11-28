@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Festivals</title>
+<style>body{margin:0;background:#eee;font-family:sans-serif;padding:10px}#s{display:flex;gap:10px;flex-wrap:wrap}#s canvas{width:150px;height:325px;border-radius:12px}#e{display:flex;gap:8px;margin-top:10px}#e canvas{width:70px;height:70px;background:#fff;border-radius:10px}</style></head>
+<body><div id="s"></div><div id="e"></div><script src="scenes.js"></script><script src="festivals.js"></script><script>
+Object.entries(FV.scenes).forEach(([k,f])=>{const cv=document.createElement('canvas');cv.width=300;cv.height=650;const c=cv.getContext('2d');c.scale(2,2);f(c,150,325);document.getElementById('s').appendChild(cv);});
+Object.entries(FV.emoji).forEach(([k,f])=>{const cv=document.createElement('canvas');cv.width=140;cv.height=140;const c=cv.getContext('2d');c.scale(2,2);f(c,70);document.getElementById('e').appendChild(cv);});
+</script></body></html>

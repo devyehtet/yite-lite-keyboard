@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>KB</title>
+<style>body{margin:0;background:#eee;font-family:sans-serif}#g{display:grid;grid-template-columns:repeat(2,360px);gap:12px;padding:12px}canvas{width:360px;height:250px;border-radius:12px}</style></head>
+<body><div id="g"></div><script src="scenes.js"></script><script>
+const crop={yangon:[.3,.86],bagan:[.2,.9],mandalay:[.36,.82],inle:[.4,.84],goldenrock:[.36,.92],sule:[.4,.9]};
+const keys={yangon:'rgba(255,255,255,.18)',bagan:'rgba(255,255,255,.55)',mandalay:'rgba(255,255,255,.16)',inle:'rgba(255,255,255,.5)',goldenrock:'rgba(255,255,255,.2)',sule:'rgba(255,255,255,.14)'};
+Scenes.list.forEach(s=>{const cv=document.createElement('canvas');cv.width=720;cv.height=500;const c=cv.getContext('2d');c.scale(2,2);
+const W=360,Hk=250,[t,b]=crop[s.id],H=Hk/(b-t);c.save();c.translate(0,-t*H);s.draw(c,W,H);c.restore();
+c.fillStyle=keys[s.id];const rows=[10,9,9,6];rows.forEach((n,r)=>{const u=W/10,off=(W-n*u)/2;for(let i=0;i<n;i++){c.beginPath();c.roundRect(off+i*u+2.5,44+r*51+3.5,u-5,44,8);c.fill();}});
+document.getElementById('g').appendChild(cv);});
+</script></body></html>
