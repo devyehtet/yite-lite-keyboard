@@ -11,37 +11,37 @@
         android:orientation="vertical">
 
         <TextView style="@style/PreviewLabel" android:text="English · Sakura · Default font" />
-        <com.bloom.keyboard.KeyboardView
+        <com.yitelite.keyboard.KeyboardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:bloomLayout="english"
-            app:bloomShift="true"
-            app:bloomTheme="sakura" />
+            app:yiteliteLayout="english"
+            app:yiteliteShift="true"
+            app:yiteliteTheme="sakura" />
 
         <TextView style="@style/PreviewLabel" android:text="မြန်မာ · Thingyan · Padauk" />
-        <com.bloom.keyboard.KeyboardView
+        <com.yitelite.keyboard.KeyboardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:bloomCenter="🇲🇲 ည ၉:၃၀ · 🌏"
-            app:bloomFont="padauk"
-            app:bloomLayout="burmese"
-            app:bloomTheme="city_thingyan" />
+            app:yiteliteCenter="🇲🇲 ည ၉:၃၀ · 🌏"
+            app:yiteliteFont="padauk"
+            app:yiteliteLayout="burmese"
+            app:yiteliteTheme="city_thingyan" />
 
         <TextView style="@style/PreviewLabel" android:text="English · Midnight Rose · 𝓢𝓬𝓻𝓲𝓹𝓽 fancy text" />
-        <com.bloom.keyboard.KeyboardView
+        <com.yitelite.keyboard.KeyboardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:bloomFancy="script"
-            app:bloomLayout="english"
-            app:bloomTheme="midnight_rose" />
+            app:yiteliteFancy="script"
+            app:yiteliteLayout="english"
+            app:yiteliteTheme="midnight_rose" />
 
         <TextView style="@style/PreviewLabel" android:text="မြန်မာ · Lavender · Cute font, large" />
-        <com.bloom.keyboard.KeyboardView
+        <com.yitelite.keyboard.KeyboardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:bloomFont="cute"
-            app:bloomFontSize="2"
-            app:bloomLayout="burmese"
-            app:bloomTheme="lavender" />
+            app:yiteliteFont="cute"
+            app:yiteliteFontSize="2"
+            app:yiteliteLayout="burmese"
+            app:yiteliteTheme="lavender" />
     </LinearLayout>
 </ScrollView>

@@ -59,7 +59,7 @@
             android:backgroundTint="#E53935"
             android:text="@string/fortune_btn" />
 
-        <com.bloom.keyboard.FortuneView
+        <com.yitelite.keyboard.FortuneView
             android:id="@+id/fortuneView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

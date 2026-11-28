@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><title>Bloom App Preview</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><title>Yite Lite App Preview</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&family=Nunito:wght@400;600;800&display=swap">
@@ -90,7 +90,7 @@ h1{font-family:var(--f-my);font-size:28px;line-height:1.5;margin:0;text-wrap:bal
 
 <div class="wrap">
   <header>
-    <h1>Bloom ❀ App Preview</h1>
+    <h1>Yite Lite ❀ App Preview</h1>
     <p class="lead">ဖုန်းပုံလေးထဲမှာ တကယ့် app လိုပဲ နှိပ်စမ်းကြည့်လို့ရပါတယ်။ ပုံတွေအားလုံးကို code နဲ့ ဆွဲထားတာပါ။</p>
   </header>
   <nav class="tabs" role="tablist" aria-label="Screens">
@@ -105,7 +105,7 @@ h1{font-family:var(--f-my);font-size:28px;line-height:1.5;margin:0;text-wrap:bal
     <div class="phone"><div class="screen">
 
       <section id="v-home" class="screen-view" style="display:flex;flex-direction:column;height:100%">
-        <div class="bar">❀ Bloom <small>⌨ Keyboard</small></div>
+        <div class="bar">❀ Yite Lite <small>⌨ Keyboard</small></div>
         <button class="banner" id="toFortune"></button>
         <div class="chips" id="cats"></div>
         <div class="grid" id="grid"></div>
@@ -144,7 +144,7 @@ h1{font-family:var(--f-my);font-size:28px;line-height:1.5;margin:0;text-wrap:bal
       </section>
 
       <section id="v-filter" class="screen-view" hidden style="flex-direction:column;height:100%">
-        <div class="bar">‹ <span style="font:700 16px var(--f-my)">📸 Bloom Filter</span><small>TikTok</small></div>
+        <div class="bar">‹ <span style="font:700 16px var(--f-my)">📸 Yite Lite Filter</span><small>TikTok</small></div>
         <div class="fort" style="padding-top:0">
           <canvas id="fcv" style="flex:none;width:100%;aspect-ratio:9/16;border-radius:14px;display:block;touch-action:none;cursor:grab"></canvas>
           <div class="err" id="fstat" style="color:#0D47A1;flex:none;min-height:0;line-height:1.7"></div>
@@ -159,7 +159,7 @@ h1{font-family:var(--f-my);font-size:28px;line-height:1.5;margin:0;text-wrap:bal
       </section>
 
       <section id="v-abroad" class="screen-view" hidden style="flex-direction:column;height:100%;position:relative">
-        <div class="bar">‹ <span style="font:700 16px var(--f-my)">🌏 ပြည်ပရောက် မြန်မာ</span><small>Bloom</small></div>
+        <div class="bar">‹ <span style="font:700 16px var(--f-my)">🌏 ပြည်ပရောက် မြန်မာ</span><small>Yite Lite</small></div>
         <div class="chips" id="acountries" style="flex:none"></div>
         <div class="fort" style="padding-top:0">
           <div class="acard" style="flex:none"><div id="amm" style="font:700 19px var(--f-my)"></div><div id="aloc" style="font:15px var(--f-my)"></div><div id="adiff" style="font:12.5px var(--f-my);opacity:.7"></div></div>
@@ -787,7 +787,7 @@ const FV = (() => {
   return { scenes, emoji, particles };
 })();
 
-// Bloom Filter Studio: colour looks, festival frames and Myanmar face stickers. Needs TG (thingyan.js) and FV (festivals.js).
+// Yite Lite Filter Studio: colour looks, festival frames and Myanmar face stickers. Needs TG (thingyan.js) and FV (festivals.js).
 const FL = (() => {
   // ---- colour looks as 4x5 matrices (same maths as Android ColorMatrix) ----
   const I = () => [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
@@ -862,7 +862,7 @@ const FL = (() => {
     for (let i = 0; i < 5; i++) em(c, f.row, w * (i + .5) / 5, by - 6 * u + Math.sin(t * 3 + i) * 3 * u, 40 * u, 0);
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = `700 ${21 * u}px Padauk, "Noto Sans Myanmar", sans-serif`; c.fillText(greet, w / 2, by + bh * .46, w * .9);
-    c.font = `600 ${13 * u}px system-ui, sans-serif`; c.globalAlpha = .9; c.fillText(tag + '  #BloomFilter', w / 2, by + bh * .78, w * .9); c.globalAlpha = 1;
+    c.font = `600 ${13 * u}px system-ui, sans-serif`; c.globalAlpha = .9; c.fillText(tag + '  #YiteLiteFilter', w / 2, by + bh * .78, w * .9); c.globalAlpha = 1;
   }
 
   // ---- face stickers; anchor = the two eyes in image space ----
@@ -953,27 +953,27 @@ const FONT = '"Padauk","Noto Sans Myanmar",sans-serif';
 
 /* ---------- festivals ---------- */
 const FEST = [
- {id:'htamane',my:'ထမနဲပွဲ',e:'🍚',tag:'#BloomHtamane',end:[2,10],head:'တပို့တွဲ ထမနဲ ဆုမင်္ဂလာ',cta:'မင်းရဲ့ ထမနဲ ဆုကော? 👇',acc:'#BF360C',ink:'#4E342E',part:'sparks',scene:FV.scenes.htamane,corner:'htamane',
+ {id:'htamane',my:'ထမနဲပွဲ',e:'🍚',tag:'#YiteLiteHtamane',end:[2,10],head:'တပို့တွဲ ထမနဲ ဆုမင်္ဂလာ',cta:'မင်းရဲ့ ထမနဲ ဆုကော? 👇',acc:'#BF360C',ink:'#4E342E',part:'sparks',scene:FV.scenes.htamane,corner:'htamane',
   titles:['ထမနဲ ထိုးသူ 💪','နှမ်းလေး ပေါက်ပေါက် ✨','အုန်းသီးလေး 🥥','ဂျင်းစပ်စပ် 🔥','ထမနဲ ချက်ဆရာကြီး 👨‍🍳','ကောက်ညှင်း ချိုချို 🍚'],
   bless:['ထမနဲလို ပူးကပ်တဲ့ မိတ်ဆွေတွေ ရမယ် 🤝','ချိုမြိန်တဲ့ နှစ်တစ်နှစ် ဖြစ်မယ် 🍯','ကြိုးစားသလောက် ပြန်ရမယ် 💪','မိသားစု စုစုစည်းစည်း ရှိမယ် 🏡','ငွေကြေး ပြည့်ပြည့်လျှံလျှံ ရှိမယ် 💰','ကျန်းမာရေး ပူပူနွေးနွေး ကောင်းမယ် 🔥'],
   greet:['ထမနဲ လာစားကြနော် 🍚','တပို့တွဲလပြည့် ပျော်ရွှင်ပါစေ 🌕']},
- {id:'thingyan',my:'သင်္ကြန်',e:'💦',tag:'#BloomThingyan',end:[3,17],head:'သင်္ကြန် ကံကြမ္မာ',cta:'မင်းရဲ့ ကံကြမ္မာကော? 👇',acc:'#E53935',ink:'#0D47A1',part:'thingyan',scene:TG.scene,corner:null,
+ {id:'thingyan',my:'သင်္ကြန်',e:'💦',tag:'#YiteLiteThingyan',end:[3,17],head:'သင်္ကြန် ကံကြမ္မာ',cta:'မင်းရဲ့ ကံကြမ္မာကော? 👇',acc:'#E53935',ink:'#0D47A1',part:'thingyan',scene:TG.scene,corner:null,
   titles:["ရေပက်ဘုရင် 👑💦","ပိတောက်ပန်းလေး 🌼","သနပ်ခါး ချောချော ✨","ရေသေနတ် စစ်သူကြီး 🔫","မဏ္ဍပ် DJ 🎶","မုန့်လုံးရေပေါ် ချစ်စရာ 🍡","ငွေဖလား ကံထူးရှင် 🥣","ရေစိုမှာကြောက်သူ 🙈","ရေပုံးကြီး အရှင် 🪣","သင်္ကြန် Dancer 💃"],
   bless:["ဒီနှစ် ငွေကြေးတွေ ရေလိုစီးဝင်မယ့်နှစ် 💰","အချစ်ရေး ပိတောက်လို ပွင့်လန်းမယ့်နှစ် 💕","ခရီးတွေ အများကြီး ထွက်ရမယ့်နှစ် ✈️","ကျန်းမာပြီး စိတ်ချမ်းသာမယ့်နှစ် 💪","အလုပ်မှာ ရာထူးတက်မယ့်နှစ် 📈","သူငယ်ချင်းကောင်းတွေ တိုးလာမယ့်နှစ် 🤝","စာမေးပွဲတွေ အောင်မြင်မယ့်နှစ် 🎓","ထီပေါက်လောက်အောင် ကံထူးမယ့်နှစ် 🍀","မိသားစု သာယာပျော်ရွှင်မယ့်နှစ် 🏡","အိပ်မက်တွေ အကောင်အထည်ပေါ်မယ့်နှစ် 🌈"],
   greet:["မင်္ဂလာနှစ်သစ်ပါ 🌼💦","သင်္ကြန် ပျော်ပျော်နော် 💦","ရေလာပက်မယ်နော် 🔫💦"]},
- {id:'kason',my:'ကဆုန်',e:'🌳',tag:'#BloomKason',end:[4,31],head:'ကဆုန် ညောင်ရေသွန်း ဆုမင်္ဂလာ',cta:'မင်းရဲ့ ကဆုန်ဆုကော? 👇',acc:'#2E7D32',ink:'#5D4037',part:'leaves',scene:FV.scenes.kason,corner:'bodhi_leaf',
+ {id:'kason',my:'ကဆုန်',e:'🌳',tag:'#YiteLiteKason',end:[4,31],head:'ကဆုန် ညောင်ရေသွန်း ဆုမင်္ဂလာ',cta:'မင်းရဲ့ ကဆုန်ဆုကော? 👇',acc:'#2E7D32',ink:'#5D4037',part:'leaves',scene:FV.scenes.kason,corner:'bodhi_leaf',
   titles:['ညောင်ပင်လေး 🌳','ရေအိုးလှလှ 🏺','စိတ်အေး ဗောဓိ 🍃','ကဆုန်လပြည့် လမင်း 🌕','ကုသိုလ်ရှင် ✨','နေပူထဲက ရေအေး 💧'],
   bless:['ညောင်ပင်လို ရှင်သန်ကြီးထွားမယ့်နှစ် 🌳','ပူတဲ့ရက်တွေမှာ အေးချမ်းမှုတွေ ရမယ် 💧','ကုသိုလ်ကံတွေ ပွင့်လန်းမယ် ✨','မိသားစု ကျန်းမာချမ်းသာမယ် 🏡','ရည်ရွယ်ထားတာ အောင်မြင်မယ် 🎯','ဘဝမှာ အရိပ်ကောင်းကောင်း ရမယ် 🍃'],
   greet:['ကဆုန်လပြည့် ညောင်ရေသွန်းပွဲ သွားကြရအောင် 🌳💧','ကုသိုလ်ယူကြရအောင် 🙏']},
- {id:'waso',my:'ဝါဆို',e:'🌼',tag:'#BloomWaso',end:[6,31],head:'ဝါဆို ဆုမင်္ဂလာ',cta:'မင်းရဲ့ ဝါဆိုဆုကော? 👇',acc:'#E8892B',ink:'#2F4F3A',part:'rain',scene:FV.scenes.waso,corner:'waso_flower',
+ {id:'waso',my:'ဝါဆို',e:'🌼',tag:'#YiteLiteWaso',end:[6,31],head:'ဝါဆို ဆုမင်္ဂလာ',cta:'မင်းရဲ့ ဝါဆိုဆုကော? 👇',acc:'#E8892B',ink:'#2F4F3A',part:'rain',scene:FV.scenes.waso,corner:'waso_flower',
   titles:['ဝါဆိုပန်းလေး 🌼','မိုးစက်လေး 🌧️','သင်္ကန်းကပ်ရှင် 🙏','မိုးရာသီ ကဗျာဆရာ 📝','ထီးလှလှ ☂️','ကုသိုလ်ရှင် ✨'],
   bless:['မိုးလို ကံကောင်းတွေ ရွာမယ့် ဝါတွင်း 🌧️','ဝါတွင်းမှာ ကောင်းတဲ့အကျင့်တစ်ခု စတင်ရမယ် 🌱','စိတ်ငြိမ်ငြိမ်နဲ့ အောင်မြင်မှု ရမယ် 🙏','ချစ်ရသူဆီက သတင်းကောင်း ရမယ် 💌','ပညာရေးမှာ တိုးတက်မယ် 📚','ငွေကြေး မိုးရေလို စီးဝင်မယ် 💰'],
   greet:['ဝါဆိုသင်္ကန်း ကပ်လှူကြရအောင် 🙏','ဝါဆိုပန်းလေးတွေ ပွင့်ပြီ 🌼']},
- {id:'thadingyut',my:'သီတင်းကျွတ်',e:'🏮',tag:'#BloomThadingyut',end:[9,31],head:'သီတင်းကျွတ် မီးထွန်း ဆုမင်္ဂလာ',cta:'မင်းရဲ့ မီးထွန်းဆုကော? 👇',acc:'#8E24AA',ink:'#3A1F6E',part:'lights',scene:FV.scenes.thadingyut,corner:'oil_lamp',
+ {id:'thadingyut',my:'သီတင်းကျွတ်',e:'🏮',tag:'#YiteLiteThadingyut',end:[9,31],head:'သီတင်းကျွတ် မီးထွန်း ဆုမင်္ဂလာ',cta:'မင်းရဲ့ မီးထွန်းဆုကော? 👇',acc:'#8E24AA',ink:'#3A1F6E',part:'lights',scene:FV.scenes.thadingyut,corner:'oil_lamp',
   titles:['ဆီမီးလေး ✨','မီးပုံးလှလှ 🏮','ကန်တော့ခံ ကံကောင်းရှင် 🙏','လမင်းလေး 🌕','ကြယ်မီးအိမ် ⭐','အလင်းဆောင်သူ 💡'],
   bless:['အိမ်ထဲကို အလင်းနဲ့ ကံကောင်းတွေ ဝင်လာမယ် ✨','ကန်တော့တဲ့သူတိုင်းဆီက ဆုမင်္ဂလာ ရမယ် 🙏','အလုပ်ကိစ္စတွေ လင်းလင်းချင်းချင်း ဖြစ်မယ် 💡','ချစ်ရသူနဲ့ အတူ မီးထွန်းရမယ် 💕','ငွေကြေး ထိန်ထိန်လင်းမယ် 💰','စိတ်အေးချမ်းမှု ရမယ် 🌕'],
   greet:['မင်္ဂလာ သီတင်းကျွတ်ပါ 🏮','မီးထွန်းပွဲ ပျော်ရွှင်ပါစေ ✨']},
- {id:'tazaungdaing',my:'တန်ဆောင်တိုင်',e:'🎈',tag:'#BloomTazaungdaing',end:[10,30],head:'တန်ဆောင်တိုင် ဆုတောင်း မီးပုံးပျံ',cta:'မင်းရဲ့ မီးပုံးပျံ ဆုကော? 👇',acc:'#D84315',ink:'#1A237E',part:'rise',scene:FV.scenes.tazaungdaing,corner:'fire_balloon',
+ {id:'tazaungdaing',my:'တန်ဆောင်တိုင်',e:'🎈',tag:'#YiteLiteTazaungdaing',end:[10,30],head:'တန်ဆောင်တိုင် ဆုတောင်း မီးပုံးပျံ',cta:'မင်းရဲ့ မီးပုံးပျံ ဆုကော? 👇',acc:'#D84315',ink:'#1A237E',part:'rise',scene:FV.scenes.tazaungdaing,corner:'fire_balloon',
   titles:['ကံကောင်း မီးပုံးပျံ 🎈','ကြယ်ဖောက် မီးပုံး 🎆','လမင်း ဆုတောင်းရှင် 🌕','မသိုးသင်္ကန်း ရက်သူ 🧵','တောင်ကြီးမီးပုံး ချန်ပီယံ 🏆','ညမီးရှူး ပန်းချီဆရာ ✨'],
   bless:['ဆုတောင်းတိုင်း မီးပုံးလို မြင့်မြင့်တက်မယ် 🎈','လိုချင်တာတွေ ကောင်းကင်ကနေ ကြွေကျလာမယ် ✨','ဒီနှစ်ကုန်မှာ အိပ်မက်တစ်ခု ပြည့်မယ် 🌕','ချစ်သူနဲ့ မီးပုံးအတူ လွှတ်ရမယ် 💕','ကံတရားက မီးပန်းလို ပေါက်ကွဲမယ် 🎆','ခရီးဝေးကနေ သတင်းကောင်း ရမယ် ✈️'],
   greet:['မင်္ဂလာ တန်ဆောင်တိုင်ပါ 🎈','မီးပုံးပျံ လွှတ်ပွဲ သွားကြမလား 🎆','ဆုတောင်းတိုင်း ပြည့်ပါစေ 🌕✨']},
@@ -1060,7 +1060,7 @@ function drawFortune(t) {
     c.restore(); }
   const ca = ap(t, 4.6, .5); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 6 * u;
   if (ca > 0) { c.save(); const s = pop(ca); c.translate(w / 2, h * .85); c.scale(s, s); txt(c, fest.cta, 0, 0, 19 * u, '#fff', ca, 1); c.restore(); }
-  txt(c, fest.tag, w / 2, h * .92, 20 * u, '#fff', 1, 1); txt(c, 'Bloom Keyboard', w / 2, h * .955, 12 * u, '#fff', 1); c.shadowBlur = 0;
+  txt(c, fest.tag, w / 2, h * .92, 20 * u, '#fff', 1, 1); txt(c, 'Yite Lite - Keyboard', w / 2, h * .955, 12 * u, '#fff', 1); c.shadowBlur = 0;
 }
 function loop() { const t = (performance.now() - t0) / 1000; drawFortune(t); if (t < 12 && view == 'fortune') raf = requestAnimationFrame(loop); }
 function renderFestChips() { const box = document.getElementById('fchips'); box.innerHTML = ''; FEST.forEach(f => { const b = document.createElement('button'); b.className = 'chip' + (f === fest ? ' on' : ''); b.textContent = f.e + ' ' + f.my; b.onclick = () => { fest = f; renderFestChips(); startFortune(); }; box.appendChild(b); });
@@ -1068,7 +1068,7 @@ function renderFestChips() { const box = document.getElementById('fchips'); box.
 function startFortune() { const v = document.getElementById('nm').value, e = document.getElementById('err');
   if (!v.trim()) { e.textContent = 'နာမည် အရင်ရိုက်ထည့်ပါ'; return; } e.textContent = '';
   F = tell(v); t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
-  document.getElementById('cap').textContent = `ငါ့ရဲ့ ${my(F.year)} ${fest.my} — ${F.ch} ${fest.e}\n${fest.cta}\n${fest.tag} #BloomFestival #${fest.my} #Myanmar #BloomKeyboard`; }
+  document.getElementById('cap').textContent = `ငါ့ရဲ့ ${my(F.year)} ${fest.my} — ${F.ch} ${fest.e}\n${fest.cta}\n${fest.tag} #YiteLiteFestival #${fest.my} #Myanmar #YiteLiteKeyboard`; }
 document.getElementById('go').onclick = startFortune;
 document.getElementById('replay').onclick = startFortune;
 document.getElementById('nm').addEventListener('input', () => document.getElementById('err').textContent = '');
@@ -1199,7 +1199,7 @@ function fRenderChips() {
   fChips('fstk', FL.stickers.map(s => [s.id, s.name]), k => FS.stickers.has(k), k => FS.stickers.has(k) ? FS.stickers.delete(k) : FS.stickers.add(k));
 }
 function fCaption() { const f = FEST.find(x => x.id == FS.fest);
-  const tags = ['#BloomFilter'].concat(f ? [f.tag] : [], FS.stickers.has('thanaka') ? ['#ThanakaChallenge'] : [], ['#Myanmar', '#fyp']);
+  const tags = ['#YiteLiteFilter'].concat(f ? [f.tag] : [], FS.stickers.has('thanaka') ? ['#ThanakaChallenge'] : [], ['#Myanmar', '#fyp']);
   document.getElementById('fcap').textContent = (f ? f.greet[0] + ' ' : '') + '📸 ' + tags.join(' '); }
 function fLoop(now) {
   const r = fcv.getBoundingClientRect(), W = 360, H = 640; if (fcv.width != W) { fcv.width = W; fcv.height = H; }
@@ -1274,11 +1274,11 @@ const NOTES = {
 <ul><li>ပွဲတော် ၆ ခု (တန်ဆောင်တိုင်၊ သီတင်းကျွတ်၊ သင်္ကြန်၊ ကဆုန်၊ ဝါဆို၊ ထမနဲ)၊ မြန်မာမြို့တွေနဲ့ ပန်း wallpaper တွေကို ကြည့်ပါ။ ရက်စွဲနဲ့ အချိန်ကို မြန်မာလို ပြထားပါတယ်။</li>
 <li>App ထဲမှာ wallpaper တစ်ခုကို နှိပ်ရင် editor ပွင့်ပြီး sticker နဲ့ စာ ထည့်လို့ရပါတယ်။ ပြီးရင် Save ဒါမှမဟုတ် Set လုပ်လို့ရပါတယ်။</li>
 <li>Banner က ရောက်လာမယ့် ပွဲတော်ကို အလိုအလျောက် ပြပါတယ် (အခုဆို တန်ဆောင်တိုင်)။ နှိပ်ရင် ကံကြမ္မာကတ်ကို ရောက်ပါတယ်။</li></ul>`,
-  fortune: `<h2>ပွဲတော် ကံကြမ္မာ</h2><span class="tag">#BloomFestival · TikTok trend</span>
+  fortune: `<h2>ပွဲတော် ကံကြမ္မာ</h2><span class="tag">#YiteLiteFestival · TikTok trend</span>
 <ul><li>ပွဲတော်ရွေးပြီး နာမည်ရိုက်ကာ "ကြည့်မယ်" ကို နှိပ်ပါ။ ပွဲတော်အလိုက် ကြွေကျမယ့်၊ တက်လာမယ့်အရာ မတူပါဘူး: မီးပုံးပျံ၊ ဆီမီးအလင်း၊ ညောင်ရွက်၊ မိုးစက်၊ မီးပွား၊ ပိတောက်။</li>
 <li>နာမည်တူရင် ကံကြမ္မာလည်း တူပါတယ်၊ ဒါကြောင့် သူငယ်ချင်းတွေနဲ့ ယှဉ်ကြည့်လို့ရပါတယ်။</li>
 <li>App ထဲမှာဆိုရင် ဒီ animation ကို video ထုတ်ပြီး TikTok ကို တန်းဖွင့်ပေးပါတယ်။ Hashtag ပါတဲ့ caption ကိုလည်း copy ကူးပေးထားပါတယ်။</li></ul>`,
-  filter: `<h2>📸 Bloom Filter</h2><span class="tag">#BloomFilter · #ThanakaChallenge</span>
+  filter: `<h2>📸 Yite Lite Filter</h2><span class="tag">#YiteLiteFilter · #ThanakaChallenge</span>
 <ul><li>မျက်နှာပေါ်ကို <b>သနပ်ခါး</b> (အရွက်ပုံနဲ့)၊ <b>ပိတောက်ပန်း</b>၊ <b>နေကာမျက်မှန်</b>၊ <b>ခေါင်းပေါင်း</b> တွေ တပ်လို့ရပါတယ်။ ပုံကို ဆွဲပြီး နေရာရွှေ့လို့ရပါတယ်။ Slider နဲ့ အရွယ်ချိန်လို့ရပါတယ်။</li>
 <li>Filter ၇ မျိုး ရှိပါတယ်: ရေကြည်၊ ပုဂံရွှေ၊ ပိတောက်၊ ရုပ်ရှင်ဟောင်း၊ ညမီး၊ အဖြူအမဲ၊ မူရင်း။ ပွဲတော် frame ၆ မျိုးမှာ ပွဲတော်အလိုက် ကြွေကျတဲ့အရာနဲ့ နှုတ်ခွန်းဆက်စကား ပါပါတယ်။</li>
 <li>"ပုံရွေးမယ်" နဲ့ ကိုယ့်ပုံကို စမ်းကြည့်လို့ရပါတယ်။ ပုံက ဒီ browser ထဲမှာပဲ ရှိနေပြီး ဘယ်ကိုမှ မပို့ပါဘူး။</li>

@@ -1,6 +1,6 @@
 <resources>
-    <color name="bloom_pink">#EC6A92</color>
-    <color name="bloom_bg">#FFF6F8</color>
-    <color name="bloom_text">#4A2433</color>
+    <color name="yitelite_pink">#EC6A92</color>
+    <color name="yitelite_bg">#FFF6F8</color>
+    <color name="yitelite_text">#4A2433</color>
     <color name="icon_bg">#FCE4EC</color>
 </resources>

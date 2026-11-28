@@ -6,7 +6,7 @@
     android:background="?attr/selectableItemBackground"
     android:orientation="vertical">
 
-    <com.bloom.keyboard.WallpaperCardView
+    <com.yitelite.keyboard.WallpaperCardView
         android:id="@+id/card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
@@ -18,6 +18,6 @@
         android:paddingStart="4dp"
         android:paddingTop="6dp"
         android:paddingBottom="4dp"
-        android:textColor="@color/bloom_text"
+        android:textColor="@color/yitelite_text"
         android:textSize="13sp" />
 </LinearLayout>

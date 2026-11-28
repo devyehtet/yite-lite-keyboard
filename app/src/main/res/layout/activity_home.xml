@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bloom_bg"
+    android:background="@color/yitelite_bg"
     android:orientation="vertical">
 
     <LinearLayout
@@ -18,8 +18,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:maxLines="1"
-            android:text="❀ Bloom"
-            android:textColor="@color/bloom_text"
+            android:text="❀ Yite Lite"
+            android:textColor="@color/yitelite_text"
             android:textSize="22sp"
             android:textStyle="bold" />
 

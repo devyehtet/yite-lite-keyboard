@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.bloom.keyboard"
+    namespace = "com.yitelite.keyboard"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.bloom.keyboard"
+        applicationId = "com.yitelite.keyboard"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -24,9 +24,9 @@ android {
         }
         release {
             isMinifyEnabled = false
-            val adServer = (project.findProperty("bloomAdServer") as String?)?.trimEnd('/') ?: ""
+            val adServer = (project.findProperty("yiteliteAdServer") as String?)?.trimEnd('/') ?: ""
             if (!adServer.startsWith("https://")) {
-                logger.warn("bloomAdServer is not set to an https:// URL in gradle.properties, so release builds will show no ads.")
+                logger.warn("yiteliteAdServer is not set to an https:// URL in gradle.properties, so release builds will show no ads.")
             }
             buildConfigField("String", "AD_SERVER_URL", "\"$adServer\"")
         }

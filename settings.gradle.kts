@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "BloomKeyboard"
+rootProject.name = "YiteLiteKeyboard"
 include(":app")

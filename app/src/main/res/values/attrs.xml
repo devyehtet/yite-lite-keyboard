@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="KeyboardView">
-        <attr name="bloomLayout" format="enum">
+        <attr name="yiteliteLayout" format="enum">
             <enum name="english" value="0" />
             <enum name="burmese" value="1" />
             <enum name="symbols" value="2" />
         </attr>
-        <attr name="bloomShift" format="boolean" />
-        <attr name="bloomTheme" format="string" />
-        <attr name="bloomFont" format="string" />
-        <attr name="bloomFontSize" format="integer" />
-        <attr name="bloomFancy" format="string" />
-        <attr name="bloomCenter" format="string" />
+        <attr name="yiteliteShift" format="boolean" />
+        <attr name="yiteliteTheme" format="string" />
+        <attr name="yiteliteFont" format="string" />
+        <attr name="yiteliteFontSize" format="integer" />
+        <attr name="yiteliteFancy" format="string" />
+        <attr name="yiteliteCenter" format="string" />
     </declare-styleable>
 </resources>

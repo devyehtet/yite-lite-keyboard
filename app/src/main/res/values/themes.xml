@@ -1,9 +1,9 @@
 <resources>
-    <style name="Theme.Bloom" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/bloom_pink</item>
-        <item name="colorSecondary">@color/bloom_pink</item>
-        <item name="android:colorBackground">@color/bloom_bg</item>
-        <item name="android:statusBarColor">@color/bloom_bg</item>
+    <style name="Theme.YiteLite" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/yitelite_pink</item>
+        <item name="colorSecondary">@color/yitelite_pink</item>
+        <item name="android:colorBackground">@color/yitelite_bg</item>
+        <item name="android:statusBarColor">@color/yitelite_bg</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

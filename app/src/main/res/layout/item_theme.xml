@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <com.bloom.keyboard.ThemePreviewView
+        <com.yitelite.keyboard.ThemePreviewView
             android:id="@+id/preview"
             android:layout_width="match_parent"
             android:layout_height="104dp" />
@@ -24,7 +24,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="10dp"
-            android:textColor="@color/bloom_text"
+            android:textColor="@color/yitelite_text"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>

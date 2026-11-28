@@ -1,4 +1,4 @@
-// Bloom Filter Studio: colour looks, festival frames and Myanmar face stickers. Needs TG (thingyan.js) and FV (festivals.js).
+// Yite Lite Filter Studio: colour looks, festival frames and Myanmar face stickers. Needs TG (thingyan.js) and FV (festivals.js).
 const FL = (() => {
   // ---- colour looks as 4x5 matrices (same maths as Android ColorMatrix) ----
   const I = () => [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
@@ -73,7 +73,7 @@ const FL = (() => {
     for (let i = 0; i < 5; i++) em(c, f.row, w * (i + .5) / 5, by - 6 * u + Math.sin(t * 3 + i) * 3 * u, 40 * u, 0);
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = `700 ${21 * u}px Padauk, "Noto Sans Myanmar", sans-serif`; c.fillText(greet, w / 2, by + bh * .46, w * .9);
-    c.font = `600 ${13 * u}px system-ui, sans-serif`; c.globalAlpha = .9; c.fillText(tag + '  #BloomFilter', w / 2, by + bh * .78, w * .9); c.globalAlpha = 1;
+    c.font = `600 ${13 * u}px system-ui, sans-serif`; c.globalAlpha = .9; c.fillText(tag + '  #YiteLiteFilter', w / 2, by + bh * .78, w * .9); c.globalAlpha = 1;
   }
 
   // ---- face stickers; anchor = the two eyes in image space ----

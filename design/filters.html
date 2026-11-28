@@ -8,7 +8,7 @@ const combos = [['none','thingyan',['thanaka','padauk']],['fresh','thingyan',['g
 combos.forEach(([lk, fe, st]) => {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; document.body.appendChild(cv);
   const photo = FL.applyLook(sp.canvas, FL.looks.find(l => l.id == lk));
-  FL.render(cv.getContext('2d'), { photo, anchors: sp.anchors, stickers: new Set(st), fest: fe, greet: 'မင်္ဂလာ နှစ်သစ်ပါ', tag: '#BloomThingyan' }, W, H, 2.5);
+  FL.render(cv.getContext('2d'), { photo, anchors: sp.anchors, stickers: new Set(st), fest: fe, greet: 'မင်္ဂလာ နှစ်သစ်ပါ', tag: '#YiteLiteThingyan' }, W, H, 2.5);
 });
 });
 </script>

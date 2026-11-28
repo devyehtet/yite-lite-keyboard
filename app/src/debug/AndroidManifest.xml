@@ -4,6 +4,6 @@
         <activity
             android:name=".KeyboardPreviewActivity"
             android:exported="true"
-            android:label="Bloom keyboard preview" />
+            android:label="Yite Lite keyboard preview" />
     </application>
 </manifest>

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bloom_bg"
+    android:background="@color/yitelite_bg"
     android:orientation="vertical">
 
     <LinearLayout
@@ -45,7 +45,7 @@
         android:layout_weight="1"
         android:padding="8dp">
 
-        <com.bloom.keyboard.DesignView
+        <com.yitelite.keyboard.DesignView
             android:id="@+id/designView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -139,7 +139,7 @@
                             android:layout_height="wrap_content"
                             android:alpha="0.65"
                             android:text="@string/clock_note"
-                            android:textColor="@color/bloom_text"
+                            android:textColor="@color/yitelite_text"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </ScrollView>
