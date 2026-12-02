@@ -174,9 +174,18 @@ object AdServer {
         }
     }
 
-    fun report(context: Context, ad: HouseAd, event: String) {
+    /** Adds a new random click ID to the ad's link, so the advertiser's site can report a lead for this tap. */
+    fun withClickId(url: String, cid: String): String {
+        val hash = url.indexOf('#')
+        val base = if (hash >= 0) url.substring(0, hash) else url
+        val fragment = if (hash >= 0) url.substring(hash) else ""
+        return base + (if ('?' in base) "&" else "?") + "ytl_cid=" + cid + fragment
+    }
+
+    fun report(context: Context, ad: HouseAd, event: String, cid: String? = null) {
         val a = audience(context, Prefs(context))
         val body = JSONObject().put("ad_id", ad.id).put("event", event)
+        cid?.let { body.put("cid", it) }
         a.gender?.let { body.put("g", it) }
         a.age?.let { body.put("age", it) }
         a.country?.let { body.put("country", it) }

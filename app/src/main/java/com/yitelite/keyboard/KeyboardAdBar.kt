@@ -160,9 +160,10 @@ class KeyboardAdBar(context: Context) : FrameLayout(context) {
 
     private fun click() {
         val ad = shown ?: return
-        val uri = Uri.parse(ad.url)
         if (!AdServer.allowedUrl(ad.url)) return
-        AdServer.report(context, ad, "click")
+        val cid = java.util.UUID.randomUUID().toString()
+        val uri = Uri.parse(AdServer.withClickId(ad.url, cid))
+        AdServer.report(context, ad, "click", cid)
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: Exception) {
