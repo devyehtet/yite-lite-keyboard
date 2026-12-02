@@ -128,11 +128,14 @@ class KeyboardAdBar(context: Context) : FrameLayout(context) {
     }
 
     private fun showNext() {
-        val ad = AdServer.pick(notId = shown?.id)
+        val ad = AdServer.pick(context, notId = shown?.id)
         shown = ad
         if (ad != null) {
             bind(ad)
-            if (wantVisible) AdServer.report(context, ad, "impression")
+            if (wantVisible) {
+                AdServer.report(context, ad, "impression")
+                AdCaps.add(context, ad)
+            }
         }
         update()
     }

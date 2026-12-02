@@ -27,6 +27,8 @@ import kotlin.math.max
 class MainActivity : AppCompatActivity() {
     private lateinit var prefs: Prefs
     private lateinit var adapter: ThemeAdapter
+    private val seenSponsored = mutableSetOf<Int>()
+    private val onFeed: () -> Unit = { adapter.setSponsored(AdServer.themes()) }
     private lateinit var step1: TextView
     private lateinit var step2: TextView
 
@@ -49,9 +51,16 @@ class MainActivity : AppCompatActivity() {
             getSystemService(InputMethodManager::class.java).showInputMethodPicker()
         }
 
-        adapter = ThemeAdapter(prefs) { theme ->
+        adapter = ThemeAdapter(this, prefs, onShown = { ad ->
+            if (seenSponsored.add(ad.id)) AdServer.report(this, ad, "impression")
+        }) { theme ->
+            val sponsor = adapter.sponsoredAd(theme.id)
             if (theme.id == Themes.PHOTO_ID && !Themes.photoFile(this).exists()) {
                 pickImage.launch("image/*")
+            } else if (sponsor != null) {
+                SponsoredThemes.choose(this, sponsor)
+                AdServer.report(this, sponsor, "click")
+                adapter.refresh()
             } else {
                 prefs.themeId = theme.id
                 if (theme.id.startsWith("city_")) InterestSignals.record(this, InterestSignals.Feature.CITY_THEME)
@@ -82,6 +91,14 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateStatus()
+        AdServer.listeners.add(onFeed)
+        adapter.setSponsored(AdServer.themes())
+        AdServer.refresh(this)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        AdServer.listeners.remove(onFeed)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

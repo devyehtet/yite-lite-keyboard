@@ -140,6 +140,7 @@ class YiteLiteIME : InputMethodService(),
         applyPrefs()
         keyboardView.enterLabel = enterLabel(info)
         adBar?.onField(info, packageName)
+        SponsoredThemes.reportUse(this, prefs.themeId)
         clockTicker.removeCallbacks(clockTick)
         clockTicker.post(clockTick)
         checkClipboard()
@@ -161,7 +162,7 @@ class YiteLiteIME : InputMethodService(),
     private fun applyPrefs() {
         val enabled = prefs.languages
         if (language !in enabled) language = enabled.first()
-        val theme = Themes.byId(prefs.themeId)
+        val theme = Themes.resolve(this, prefs.themeId)
         keyboardView.setTheme(theme)
         keyboardView.setKeyFont(KeyFonts.typeface(this, prefs.fontId), KeyFonts.scales[prefs.fontSize])
         emojiPanel.setTheme(theme)

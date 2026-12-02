@@ -125,6 +125,10 @@ object Themes {
         c(0x38FFFFFF), c(0x22FFFFFF), c(0xFFFFFFFF), c(0xFFEC6A92), c(0xFFFFFFFF), c(0x40000000),
     )
 
+    /** Like [byId], but also knows the sponsored theme saved on this phone. */
+    fun resolve(context: Context, id: String): FlowerTheme =
+        if (id.startsWith(SponsoredThemes.PREFIX)) SponsoredThemes.saved(context, id) ?: all.first() else byId(id)
+
     fun byId(id: String): FlowerTheme =
         if (id == PHOTO_ID) photo else (all + cities).firstOrNull { it.id == id } ?: all.first()
 

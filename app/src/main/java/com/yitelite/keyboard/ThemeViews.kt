@@ -67,10 +67,31 @@ class ThemePreviewView @JvmOverloads constructor(
 }
 
 class ThemeAdapter(
+    context: Context,
     private val prefs: Prefs,
+    private val onShown: (HouseAd) -> Unit = {},
     private val onPick: (FlowerTheme) -> Unit,
 ) : RecyclerView.Adapter<ThemeAdapter.VH>() {
-    private val items = Themes.cities + Themes.all + Themes.photo
+    private val app = context.applicationContext
+    private var sponsored: List<Pair<HouseAd, FlowerTheme>> = emptyList()
+    private var items: List<FlowerTheme> = build()
+
+    private fun build(): List<FlowerTheme> {
+        val live = sponsored.map { it.second }
+        val saved = prefs.themeId.takeIf { it.startsWith(SponsoredThemes.PREFIX) && live.none { t -> t.id == it } }
+            ?.let { Themes.resolve(app, it) }
+            ?.takeIf { it.id == prefs.themeId }
+        return listOfNotNull(saved) + live + Themes.cities + Themes.all + Themes.photo
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun setSponsored(ads: List<HouseAd>) {
+        sponsored = ads.mapNotNull { ad -> SponsoredThemes.theme(ad)?.let { ad to it } }
+        items = build()
+        notifyDataSetChanged()
+    }
+
+    fun sponsoredAd(themeId: String): HouseAd? = sponsored.firstOrNull { it.second.id == themeId }?.first
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
         val card = view as MaterialCardView
@@ -91,10 +112,14 @@ class ThemeAdapter(
         holder.card.strokeColor = t.accent
         holder.card.strokeWidth = if (selected) (3 * dp).toInt() else 0
         holder.itemView.setOnClickListener { onPick(t) }
+        sponsored.firstOrNull { it.second.id == t.id }?.let { onShown(it.first) }
     }
 
     override fun getItemCount() = items.size
 
     @SuppressLint("NotifyDataSetChanged")
-    fun refresh() = notifyDataSetChanged()
+    fun refresh() {
+        items = build()
+        notifyDataSetChanged()
+    }
 }

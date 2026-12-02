@@ -31,6 +31,8 @@ class HouseAd(
     val icon: String?,
     val color: Int,
     val weight: Int,
+    val dailyCap: Int? = null,
+    val theme: ThemeColors? = null,
 )
 
 object AdServer {
@@ -39,6 +41,7 @@ object AdServer {
     private val images = LruCache<String, Bitmap>(12)
 
     @Volatile private var ads: List<HouseAd> = emptyList()
+    @Volatile private var sponsored: List<HouseAd> = emptyList()
     @Volatile private var loadedQuery: String? = null
     @Volatile private var loadedAt = 0L
     @Volatile private var refreshMs = 30 * 60_000L
@@ -76,6 +79,8 @@ object AdServer {
 
     fun current(): List<HouseAd> = ads
 
+    fun themes(): List<HouseAd> = sponsored
+
     fun refresh(context: Context, force: Boolean = false) {
         if (!allowedServerUrl(base())) return
         val app = context.applicationContext
@@ -112,8 +117,16 @@ object AdServer {
     private fun apply(json: String, q: String, notify: Boolean = true) {
         val root = JSONObject(json)
         refreshMs = root.optInt("refresh_minutes", 30).coerceIn(5, 24 * 60) * 60_000L
-        val list = root.optJSONArray("ads") ?: return
-        ads = (0 until list.length()).mapNotNull { i ->
+        ads = parse(root.optJSONArray("ads"))
+        sponsored = parse(root.optJSONArray("themes")).filter { it.theme != null }
+        loadedQuery = q
+        loadedAt = SystemClock.elapsedRealtime()
+        if (notify) main.post { listeners.forEach { it() } }
+    }
+
+    private fun parse(list: org.json.JSONArray?): List<HouseAd> {
+        if (list == null) return emptyList()
+        return (0 until list.length()).mapNotNull { i ->
             val o = list.getJSONObject(i)
             val url = o.optString("url")
             if (!allowedUrl(url)) return@mapNotNull null
@@ -128,15 +141,15 @@ object AdServer {
                 icon = o.optString("icon").takeIf { it.isNotBlank() && it != "null" },
                 color = try { Color.parseColor(o.optString("color", "#EC6A92")) } catch (_: Exception) { 0xFFEC6A92.toInt() },
                 weight = o.optInt("weight", 10).coerceAtLeast(1),
+                dailyCap = o.optInt("daily_cap", 0).takeIf { it > 0 },
+                theme = ThemeColors.from(o.optJSONObject("theme")),
             )
         }
-        loadedQuery = q
-        loadedAt = SystemClock.elapsedRealtime()
-        if (notify) main.post { listeners.forEach { it() } }
     }
 
-    fun pick(notId: Int? = null): HouseAd? {
-        val pool = ads.filter { it.id != notId }.ifEmpty { ads }
+    fun pick(context: Context, notId: Int? = null): HouseAd? {
+        val open = ads.filter { AdCaps.allowed(context, it) }
+        val pool = open.filter { it.id != notId }.ifEmpty { open }
         if (pool.isEmpty()) return null
         var r = Random.nextInt(pool.sumOf { it.weight })
         for (ad in pool) {
